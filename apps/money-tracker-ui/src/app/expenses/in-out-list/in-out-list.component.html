@@ -1,5 +1,5 @@
 <div class="back-area">
-  <div class="jumbotron summary-header">
+  <lib-summary-header [alignment]="'top'">
     <lib-newspaper-header
       [title]="'Reselling Statistics'"
       [subtitle]="'Things are bought and then sold, was it profitable?'"
@@ -16,7 +16,7 @@
       ></lib-entity-balance-info>
 
     </div>
-  </div>
+  </lib-summary-header>
 </div>
 
 <ng-template #expensesTable let-entities="entities">

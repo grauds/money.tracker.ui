@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Utils } from '@clematis-shared/model';
-import { TimelineBucket, TimelineComponent } from '../calendar/day/timeline/timeline.component';
+import { TimelineBucket, TimelineComponent } from './timeline/timeline.component';
 
 @Component({
   selector: 'app-workspace',

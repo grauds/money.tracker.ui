@@ -18,6 +18,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatGridListModule } from '@angular/material/grid-list';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSortModule } from '@angular/material/sort';
 
 import { LastCommodityService } from './service/last-commodity.service';
 import { MoneyExchangeService } from './service/money-exchange.service';
@@ -68,11 +70,7 @@ import { EntityBalanceInfoComponent } from "./components/entity/entity-balance-i
 
 import { NgxEchartsDirective } from 'ngx-echarts';
 
-import { TelegramFeedComponent } from './components/telegram-feed/telegram-feed.component';
-import { MatTooltip } from "@angular/material/tooltip";
-
-
-import { WordpressArticleComponent } from './components/wordpress-article/wordpress-article.component'
+import { SummaryHeaderComponent } from "./components/summary-header/summary-header.component";
 import { MultirowTableComponent } from './components/multirow-table/multirow-table.component';
 
 @NgModule({
@@ -83,6 +81,7 @@ import { MultirowTableComponent } from './components/multirow-table/multirow-tab
     MatPaginatorModule,
     MatTableModule,
     MatGridListModule,
+    MatSortModule,
     ContentLoaderModule,
     MatDialogModule,
     MatButtonModule,
@@ -100,8 +99,7 @@ import { MultirowTableComponent } from './components/multirow-table/multirow-tab
     CurrencySpacePipe,
     EntityThumbnailComponent,
     NgxEchartsDirective,
-    TelegramFeedComponent,
-    MatTooltip,
+    MatTooltipModule,
   ],
   exports: [
     EntityElementComponent,
@@ -118,9 +116,8 @@ import { MultirowTableComponent } from './components/multirow-table/multirow-tab
     EntityExpensesComponent,
     EntityIncomeComponent,
     EntityThumbnailComponent,
-    TelegramFeedComponent,
+    SummaryHeaderComponent,
     DayLinkComponent,
-    WordpressArticleComponent,
     NewspaperHeaderComponent,
     MultirowTableComponent,
   ],
@@ -141,7 +138,7 @@ import { MultirowTableComponent } from './components/multirow-table/multirow-tab
     EntityExpensesComponent,
     EntityIncomeComponent,
     DayLinkComponent,
-    WordpressArticleComponent,
+    SummaryHeaderComponent,
     NewspaperHeaderComponent,
     MultirowTableComponent,
   ],

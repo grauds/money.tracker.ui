@@ -6,6 +6,7 @@ export {
 } from './lib/service/environment.service';
 export type { EnvironmentInterface } from './lib/service/environment-interface';
 
+export { SummaryHeaderComponent } from './lib/components/summary-header/summary-header.component';
 export { MultirowTableComponent } from './lib/components/multirow-table/multirow-table.component';
 export { NewspaperHeaderComponent } from './lib/components/newspaper-header/newspaper-header.component';
 export { BreadcrumbsComponent } from './lib/components/breadcrumbs/breadcrumbs.component';
@@ -28,9 +29,7 @@ export { EntityNameFilterComponent } from './lib/components/entity-list/entity-n
 export { EntityIncomeComponent } from './lib/components/entity/entity-income/entity-income.component';
 export { EntityExpensesComponent } from './lib/components/entity/entity-expenses/entity-expenses.component';
 
-export { WordpressArticleComponent } from './lib/components/wordpress-article/wordpress-article.component';
 export { DayLinkComponent } from './lib/components/day-link/day-link.component';
-export { TelegramFeedComponent } from './lib/components/telegram-feed/telegram-feed.component';
 
 export { AccountGroupService } from './lib/service/account-group.service';
 export { AccountsService } from './lib/service/accounts.service';
