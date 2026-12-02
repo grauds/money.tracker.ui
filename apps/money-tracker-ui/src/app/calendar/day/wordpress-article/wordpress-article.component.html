@@ -7,26 +7,26 @@
   @if (isEditing()) {
     <div class="wysiwyg-sticky-bar">
       <div class="toolbar-group">
-        <button type="button" class="tool-btn" (click)="execFormat('bold')" title="Жирный">
+        <button type="button" class="tool-btn" (click)="editor.execFormat('bold')" title="Жирный">
           <strong>B</strong>
         </button>
-        <button type="button" class="tool-btn" (click)="execFormat('italic')" title="Курсив">
+        <button type="button" class="tool-btn" (click)="editor.execFormat('italic')" title="Курсив">
           <em>I</em>
         </button>
-        <button type="button" class="tool-btn" (click)="execFormat('underline')" title="Подчёркнутый">
+        <button type="button" class="tool-btn" (click)="editor.execFormat('underline')" title="Подчёркнутый">
           <u>U</u>
         </button>
         <span class="toolbar-sep"></span>
-        <button type="button" class="tool-btn" (click)="execFormat('formatBlock', 'H3')" title="Подзаголовок">
+        <button type="button" class="tool-btn" (click)="editor.execFormat('formatBlock', 'H3')" title="Подзаголовок">
           H3
         </button>
-        <button type="button" class="tool-btn" (click)="execFormat('formatBlock', 'P')" title="Параграф">
+        <button type="button" class="tool-btn" (click)="editor.execFormat('formatBlock', 'P')" title="Параграф">
           ¶
         </button>
-        <button type="button" class="tool-btn" (click)="execFormat('formatBlock', 'BLOCKQUOTE')" title="Цитата">
+        <button type="button" class="tool-btn" (click)="editor.execFormat('formatBlock', 'BLOCKQUOTE')" title="Цитата">
           “Quote”
         </button>
-        <button type="button" class="tool-btn" (click)="execFormat('insertUnorderedList')" title="Список">
+        <button type="button" class="tool-btn" (click)="editor.execFormat('insertUnorderedList')" title="Список">
           • List
         </button>
         <span class="toolbar-sep"></span>
@@ -41,8 +41,8 @@
           />
         </label>
 
-        @if (selectedFigure()) {
-          <button type="button" class="tool-btn danger" (click)="removeSelectedImage()">
+        @if (editor.selectedMedia()) {
+          <button type="button" class="tool-btn danger" (click)="editor.removeSelectedMedia()">
             Удалить выбранное фото
           </button>
         }
@@ -123,8 +123,10 @@
         #editorArea
         class="wp-body wysiwyg-blocks-container"
         contenteditable="true"
-        (click)="onEditorClick($event)"
-        data-placeholder="Начните писать текст дневника..."
+        (mousedown)="editor.handleMouseDown($event)"
+        (keydown)="editor.handleKeyDown($event)"
+        (paste)="onEditorPaste($event)"
+        data-placeholder="Write today's diary entry..."
       ></div>
     </article>
   }
@@ -224,8 +226,10 @@
             #editorArea
             class="wp-body wysiwyg-blocks-container"
             contenteditable="true"
-            (click)="onEditorClick($event)"
-            data-placeholder="Текст записи..."
+            (mousedown)="editor.handleMouseDown($event)"
+            (keydown)="editor.handleKeyDown($event)"
+            (paste)="onEditorPaste($event)"
+            data-placeholder="Write today's diary entry..."
           ></div>
         } @else {
           <div class="wp-body" [innerHTML]="article.content.safeRendered"></div>

@@ -10,21 +10,23 @@ import {
   signal,
   computed,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import {
   WordPressArticle,
   WordPressArticlePayload,
   WordPressTag,
 } from '@clematis-shared/model';
 import { WordpressService } from '@clematis-shared/shared-components';
-import { FormsModule } from '@angular/forms';
+import { WysiwygEditor } from './wysiwyg-editor';
 
 @Component({
   selector: 'app-wordpress-article',
-  imports: [DatePipe, FormsModule],
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './wordpress-article.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './wordpress-article.component.sass',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WordpressArticleComponent implements OnInit {
   @Input() wpArticle: WordPressArticle[] = [];
@@ -33,6 +35,8 @@ export class WordpressArticleComponent implements OnInit {
 
   @ViewChild('titleArea') titleArea?: ElementRef<HTMLHeadingElement>;
   @ViewChild('editorArea') editorArea?: ElementRef<HTMLDivElement>;
+
+  readonly editor = new WysiwygEditor();
 
   isEditing = signal(false);
   isCreatingNew = signal(false);
@@ -44,7 +48,6 @@ export class WordpressArticleComponent implements OnInit {
 
   featuredMediaId = signal<number | undefined>(undefined);
   featuredImagePreview = signal<string | null>(null);
-  selectedFigure = signal<HTMLElement | null>(null);
 
   availableTags = signal<WordPressTag[]>([]);
   selectedTagIds = signal<number[]>([]);
@@ -74,7 +77,7 @@ export class WordpressArticleComponent implements OnInit {
   loadTags(): void {
     this.wordpressService.getTags().subscribe({
       next: (tags) => this.availableTags.set(tags),
-      error: () => this.errorMessage.set('Не удалось загрузить список тегов.'),
+      error: () => this.errorMessage.set('Could not load tags.'),
     });
   }
 
@@ -87,13 +90,14 @@ export class WordpressArticleComponent implements OnInit {
   }
 
   startCreate(): void {
+    if (this.wpArticle && this.wpArticle.length > 0) return;
+
     this.errorMessage.set(null);
     this.isCreatingNew.set(true);
     this.editingArticleId.set(null);
     this.selectedTagIds.set([]);
     this.featuredMediaId.set(undefined);
     this.featuredImagePreview.set(null);
-    this.selectedFigure.set(null);
     this.isEditing.set(true);
 
     setTimeout(() => {
@@ -101,9 +105,7 @@ export class WordpressArticleComponent implements OnInit {
         this.titleArea.nativeElement.innerText = '';
         this.titleArea.nativeElement.focus();
       }
-      if (this.editorArea) {
-        this.editorArea.nativeElement.innerHTML = '<p><br></p>';
-      }
+      this.editor.attach(this.editorArea?.nativeElement, '<p><br></p>');
     });
   }
 
@@ -112,12 +114,12 @@ export class WordpressArticleComponent implements OnInit {
     this.isCreatingNew.set(false);
     this.editingArticleId.set(article.id);
     this.selectedTagIds.set(article.tags || []);
-    this.featuredMediaId.set(
-      article.featured_media ||
-        article._embedded?.['wp:featuredmedia']?.find(() => true)?.id,
+
+    const firstMedia = article._embedded?.['wp:featuredmedia']?.find(
+      () => true,
     );
+    this.featuredMediaId.set(article.featured_media || firstMedia?.id);
     this.featuredImagePreview.set(article.featuredImageUrl || null);
-    this.selectedFigure.set(null);
     this.isEditing.set(true);
 
     setTimeout(() => {
@@ -126,59 +128,28 @@ export class WordpressArticleComponent implements OnInit {
           article.title.rendered,
         );
       }
-      if (this.editorArea) {
-        this.editorArea.nativeElement.innerHTML =
-          article.content.rendered?.trim() || '<p><br></p>';
-      }
+      this.editor.attach(
+        this.editorArea?.nativeElement,
+        article.content.rendered || '<p><br></p>',
+      );
     });
   }
 
   cancelEdit(): void {
+    this.editor.detach();
     this.isEditing.set(false);
     this.isCreatingNew.set(false);
     this.editingArticleId.set(null);
-    this.selectedFigure.set(null);
     this.errorMessage.set(null);
-  }
-
-  execFormat(command: string, value?: string): void {
-    document.execCommand(command, false, value);
-    this.editorArea?.nativeElement.focus();
-  }
-
-  onEditorClick(event: MouseEvent): void {
-    const target = event.target as HTMLElement;
-    const figure = target.closest(
-      'figure.wp-block-image',
-    ) as HTMLElement | null;
-
-    this.editorArea?.nativeElement
-      .querySelectorAll('figure.wp-block-image.is-selected')
-      .forEach((el) => el.classList.remove('is-selected'));
-
-    if (figure) {
-      figure.classList.add('is-selected');
-      this.selectedFigure.set(figure);
-    } else {
-      this.selectedFigure.set(null);
-    }
-  }
-
-  removeSelectedImage(): void {
-    const fig = this.selectedFigure();
-    if (fig) {
-      fig.remove();
-      this.selectedFigure.set(null);
-    }
   }
 
   toggleTag(tagId: number): void {
     const current = this.selectedTagIds();
-    if (current.includes(tagId)) {
-      this.selectedTagIds.set(current.filter((id) => id !== tagId));
-    } else {
-      this.selectedTagIds.set([...current, tagId]);
-    }
+    this.selectedTagIds.set(
+      current.includes(tagId)
+        ? current.filter((id) => id !== tagId)
+        : [...current, tagId],
+    );
     this.newTagInput.set('');
   }
 
@@ -204,9 +175,28 @@ export class WordpressArticleComponent implements OnInit {
         this.selectedTagIds.update((ids) => [...ids, createdTag.id]);
         this.newTagInput.set('');
       },
-      error: () =>
-        this.errorMessage.set(`Не удалось создать тег «${rawName}».`),
+      error: () => this.errorMessage.set(`Failed to create tag "${rawName}".`),
     });
+  }
+
+  onEditorPaste(event: ClipboardEvent): void {
+    const items = event.clipboardData?.items;
+    if (!items) return;
+
+    const imageItem = Array.from(items).find((item) =>
+      item.type.startsWith('image/'),
+    );
+    if (!imageItem) return;
+
+    event.preventDefault();
+    this.editor.saveSelection();
+
+    const blob = imageItem.getAsFile();
+    if (!blob) return;
+
+    const ext = blob.type.split('/').pop() || 'png';
+    const file = new File([blob], `clipboard.${ext}`, { type: blob.type });
+    this.uploadAndInsertInlineImage(file);
   }
 
   onInlineImageSelected(event: Event): void {
@@ -214,6 +204,16 @@ export class WordpressArticleComponent implements OnInit {
     const file = input.files?.item(0);
     if (!file) return;
 
+    this.editor.saveSelection();
+    this.uploadAndInsertInlineImage(file, () => {
+      input.value = '';
+    });
+  }
+
+  private uploadAndInsertInlineImage(
+    file: File,
+    onComplete?: () => void,
+  ): void {
     this.isUploading.set(true);
     this.wordpressService
       .uploadMedia(file, {
@@ -223,17 +223,17 @@ export class WordpressArticleComponent implements OnInit {
       .subscribe({
         next: (media) => {
           this.isUploading.set(false);
-          this.insertImageIntoEditor(media.source_url, file.name);
+          this.editor.insertImage(media.source_url, file.name);
           if (!this.featuredMediaId()) {
             this.featuredMediaId.set(media.id);
             this.featuredImagePreview.set(media.source_url);
           }
-          input.value = '';
+          onComplete?.();
         },
         error: () => {
           this.isUploading.set(false);
-          this.errorMessage.set('Ошибка загрузки изображения.');
-          input.value = '';
+          this.errorMessage.set('Image upload failed.');
+          onComplete?.();
         },
       });
   }
@@ -258,7 +258,7 @@ export class WordpressArticleComponent implements OnInit {
         },
         error: () => {
           this.isUploading.set(false);
-          this.errorMessage.set('Ошибка загрузки обложки.');
+          this.errorMessage.set('Cover image upload failed.');
           input.value = '';
         },
       });
@@ -269,27 +269,12 @@ export class WordpressArticleComponent implements OnInit {
     this.featuredImagePreview.set(null);
   }
 
-  private insertImageIntoEditor(url: string, alt: string): void {
-    this.editorArea?.nativeElement.focus();
-    const figureHtml = `<figure class="wp-block-image"><img src="${url}" alt="${alt}" /></figure><p><br></p>`;
-    document.execCommand('insertHTML', false, figureHtml);
-  }
-
-  private getCleanEditorHtml(): string {
-    if (!this.editorArea) return '';
-    const clone = this.editorArea.nativeElement.cloneNode(true) as HTMLElement;
-    clone
-      .querySelectorAll('.is-selected')
-      .forEach((el) => el.classList.remove('is-selected'));
-    return clone.innerHTML.trim();
-  }
-
   saveArticle(): void {
     const rawTitle = this.titleArea?.nativeElement.innerText.trim() || '';
-    const htmlContent = this.getCleanEditorHtml();
+    const htmlContent = this.editor.getCleanHtml();
 
     if (!rawTitle) {
-      this.errorMessage.set('Введите заголовок записи.');
+      this.errorMessage.set('Please enter a title for your entry.');
       this.titleArea?.nativeElement.focus();
       return;
     }
@@ -318,7 +303,7 @@ export class WordpressArticleComponent implements OnInit {
         },
         error: () => {
           this.isSaving.set(false);
-          this.errorMessage.set('Не удалось сохранить изменения.');
+          this.errorMessage.set('Failed to update entry.');
         },
       });
     } else {
@@ -332,7 +317,7 @@ export class WordpressArticleComponent implements OnInit {
         },
         error: () => {
           this.isSaving.set(false);
-          this.errorMessage.set('Не удалось создать запись.');
+          this.errorMessage.set('Failed to create entry.');
         },
       });
     }

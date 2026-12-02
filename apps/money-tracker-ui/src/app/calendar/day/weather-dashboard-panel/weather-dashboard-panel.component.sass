@@ -77,13 +77,13 @@ $glass-backdrop: blur(10px)
 
 .weather-details-grid
   display: grid
-  grid-template-columns: repeat(4, 1fr) // Set to 4 columns to run inline horizontally
+  grid-template-columns: repeat(2, 1fr) // Set to 2 columns to run inline horizontally
   gap: 0.75rem
   border-top: 1px solid rgba(0, 0, 0, 0.06)
   padding-top: 1rem
 
   @media (max-width: 1200px)
-    grid-template-columns: repeat(2, 1fr) // Wraps into a balanced 2x2 grid block on smaller desktops
+    grid-template-columns: repeat(1, 1fr) // Wraps into a balanced 1x4 grid block on smaller desktops
 
   @media (max-width: 480px)
     grid-template-columns: 1fr

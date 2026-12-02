@@ -126,138 +126,151 @@
 
 
 @if (date) {
-<div class="header-row-container">
-
-  <!-- Left Side: Breadcrumbs -->
-  <lib-date-breadcrumbs [date]="date"></lib-date-breadcrumbs>
-
-  <!-- Right Side: Navigation Buttons -->
-  <div class="day-navigation-container" style="display: flex; align-items: center; gap: 15px; flex-shrink: 0;">
-    <!-- Back Button -->
-    <button (click)="navigateDay(-1)" class="btn btn-secondary">
-      &larr; Previous Day
-    </button>
-
-    <!-- Forward Button -->
-    <button (click)="navigateDay(1)" class="btn btn-secondary">
-      Next Day &rarr;
-    </button>
-  </div>
-
-</div>
-
-<div class="day-dashboard">
+<div class="page">
   <div class="dashboard-bg" [style.background-image]="loadedBackgroundImage"></div>
 
-  <app-calendar-day [date]="date"></app-calendar-day>
+  <div class="header-row-container">
 
-  <div class="dashboard-card">
+    <!-- Left Side: Breadcrumbs -->
+    <lib-date-breadcrumbs [date]="date"></lib-date-breadcrumbs>
 
-    @if (weatherData) {
-      <div class="dashboard-content-split">
-        <header class="dashboard-header">
-          <!-- Weather Panel -->
-          <app-weather-dashboard-panel [weatherData]="weatherData"></app-weather-dashboard-panel>
-        </header>
-        <!-- Financial Balance Widget Overview -->
-        @if (expensesSum || incomeSum) {
-          <aside class="ledger-sidebar">
-            <div class="ledger-grid">
-              <h2 class="section-heading-accent summary-accent">Financial Summary</h2>
-              <lib-entity-balance-info
-                [loading]="loading"
-                [statsLoading]="statsLoading"
-                [expensesSum]="expensesSum ?? 0"
-                [incomeSum]="incomeSum ?? 0"
-                [currency]="currency"
-              ></lib-entity-balance-info>
-            </div>
-          </aside>
-        }
-      </div>
-    } @else {
-      @if (expensesSum || incomeSum) {
-        <div class="dashboard-content">
-          <!-- Financial Balance Widget Overview -->
-          <h2 class="section-heading-accent summary-accent">Financial Summary</h2>
-          <lib-entity-balance-info
-            [loading]="loading"
-            [statsLoading]="statsLoading"
-            [expensesSum]="expensesSum ?? 0"
-            [incomeSum]="incomeSum ?? 0"
-            [currency]="currency"
-          ></lib-entity-balance-info>
-        </div>
-      }
-    }
+    <!-- Right Side: Navigation Buttons -->
+    <div class="day-navigation-container" style="display: flex; align-items: center; gap: 15px; flex-shrink: 0;">
+      <!-- Back Button -->
+      <button (click)="navigateDay(-1)" class="btn btn-secondary">
+        &larr; Previous Day
+      </button>
 
-    <div class="dashboard-content">
-      <app-wordpress-article
-        [wpArticle]="wpArticle"
-        [date]="date"
-        (articleSaved)="loadData().subscribe()"
-      ></app-wordpress-article>
-
+      <!-- Forward Button -->
+      <button (click)="navigateDay(1)" class="btn btn-secondary">
+        Next Day &rarr;
+      </button>
     </div>
 
-    <!-- Financial Breakdowns Section -->
-    @if (expensesSum || incomeSum) {
-      <section class="financial-details-section">
+  </div>
 
-        <!-- Income Block -->
-        @if (incomeSum) {
-          <div class="finance-block">
-            <div class="logs-container income-container">
-              <h2 class="section-heading-accent income-accent">Income</h2>
-              <app-entity-list
-                [tableTemplate]="incomeTable"
-                [searchServiceOverride]="incomeService"
-                [searchRequest]="{
+  <div class="day-dashboard">
+    <!-- 2. Верхняя панель: навигация слева, календарь в верхнем правом углу -->
+    <div class="header-calendar-corner">
+      <app-calendar-day [date]="date"></app-calendar-day>
+    </div>
+
+    <!-- Основной полупрозрачный контейнер в стиле Dashboard -->
+    <main class="dashboard-card">
+      <!-- 3. Широкий режим: WordPress слева на всю высоту, справа всё остальное в столбик -->
+      <div class="day-main-grid">
+        <!-- Левая колонка: WordPress на всю высоту -->
+        <section class="col-wordpress">
+          <app-wordpress-article
+            [wpArticle]="wpArticle"
+            [date]="date"
+          ></app-wordpress-article>
+        </section>
+
+        <aside class="col-sidebar">
+          @if (weatherData) {
+            <div class="sidebar-panel">
+              <div class="panel-header">
+                <lib-newspaper-header
+                  [title]="'Weather'"
+                  [subtitle]="'Historical data from Korolev'"
+                >
+                </lib-newspaper-header>
+              </div>
+              <div class="panel-body">
+                <app-weather-dashboard-panel [weatherData]="weatherData">
+                </app-weather-dashboard-panel>
+              </div>
+            </div>
+          }
+
+          @if (expensesSum || incomeSum) {
+            <div class="sidebar-panel">
+              <div class="panel-header">
+                <lib-newspaper-header
+                  [title]="'Financial Summary'"
+                >
+                </lib-newspaper-header>
+              </div>
+              <div class="panel-body">
+                <lib-entity-balance-info
+                  [loading]="loading"
+                  [statsLoading]="statsLoading"
+                  [expensesSum]="expensesSum ?? 0"
+                  [incomeSum]="incomeSum ?? 0"
+                  [currency]="currency"
+                ></lib-entity-balance-info>
+              </div>
+            </div>
+          }
+
+          @if (incomeSum) {
+            <div class="sidebar-panel">
+              <div class="panel-header">
+                <lib-newspaper-header
+                  [title]="'Income'"
+                >
+                </lib-newspaper-header>
+              </div>
+              <div class="panel-body table-scroll">
+                <app-entity-list
+                  [tableTemplate]="incomeTable"
+                  [searchServiceOverride]="incomeService"
+                  [searchRequest]="{
                   queryArguments: getQueryArguments(),
                   queryName: getQueryName()
                 }"
-                [sort]="getSort()"
-                [cookieStateKey]="'day-income'"
-                [updateRouterState]="false"
-                (loading$)="setIncomeLoaded($event)"
-              >
-              </app-entity-list>
+                  [sort]="getSort()"
+                  [cookieStateKey]="'day-income'"
+                  [updateRouterState]="false"
+                  (loading$)="setIncomeLoaded($event)"
+                >
+                </app-entity-list>
+              </div>
             </div>
-          </div>
-        }
+          }
 
-        <!-- Expenses Block -->
-        @if (expensesSum) {
-          <div class="finance-block">
-            <div class="logs-container expenses-container">
-              <h2 class="section-heading-accent expense-accent">Expenses</h2>
-              <app-entity-list
-                [tableTemplate]="expensesTable"
-                [searchServiceOverride]="expensesService"
-                [searchRequest]="{
+          @if (expensesSum) {
+            <div class="sidebar-panel">
+              <div class="panel-header">
+                <lib-newspaper-header
+                  [title]="'Expenses'"
+                >
+                </lib-newspaper-header>
+              </div>
+              <div class="panel-body table-scroll">
+                <app-entity-list
+                  [tableTemplate]="expensesTable"
+                  [searchServiceOverride]="expensesService"
+                  [searchRequest]="{
                   queryArguments: getQueryArguments(),
                   queryName: getQueryName()
                 }"
-                [sort]="getSort()"
-                [cookieStateKey]="'day-expenses'"
-                [updateRouterState]="false"
-                (loading$)="setExpensesLoaded($event)"
-              >
-              </app-entity-list>
+                  [sort]="getSort()"
+                  [cookieStateKey]="'day-expenses'"
+                  [updateRouterState]="false"
+                  (loading$)="setExpensesLoaded($event)"
+                >
+                </app-entity-list>
+              </div>
             </div>
-          </div>
-        }
+          }
+        </aside>
+      </div>
 
-
-
+      <section class="immich-full-strip sidebar-panel">
+        <div class="panel-header">
+          <lib-newspaper-header
+            [title]="'Photo Chronicle'"
+            [subtitle]="'Random photos of the day'"
+          >
+          </lib-newspaper-header>
+        </div>
+        <div class="panel-body">
+          <app-photo-gallery [date]="date"></app-photo-gallery>
+        </div>
       </section>
-    }
-
-    <!-- Content Footer Media Layout -->
-    <footer class="dashboard-footer-content">
-      <app-photo-gallery [date]="date"></app-photo-gallery>
-    </footer>
-
+    </main>
   </div>
 </div>
 }

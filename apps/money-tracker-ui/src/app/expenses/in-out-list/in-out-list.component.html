@@ -51,11 +51,8 @@
   </table>
 </ng-template>
 
-<div style="background: white;">
-  <app-entity-list
-    [searchServiceOverride]="inOutService"
-    [tableTemplate]="expensesTable"
-  >
-  </app-entity-list>
-
-</div>
+<app-entity-list
+  [searchServiceOverride]="inOutService"
+  [tableTemplate]="expensesTable"
+>
+</app-entity-list>

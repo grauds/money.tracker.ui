@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WordpressArticleComponent } from './wordpress-article.component';
+import { WordpressService } from '@clematis-shared/shared-components';
 
 describe('WordpressArticleComponent', () => {
   let component: WordpressArticleComponent;
@@ -8,7 +9,8 @@ describe('WordpressArticleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WordpressArticleComponent]
+      imports: [WordpressArticleComponent],
+      providers: [WordpressService]
     })
     .compileComponents();
 

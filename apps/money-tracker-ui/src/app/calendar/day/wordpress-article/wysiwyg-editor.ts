@@ -1,0 +1,402 @@
+import { signal } from '@angular/core';
+
+export class WysiwygEditor {
+  readonly selectedMedia = signal<HTMLElement | null>(null);
+
+  private root: HTMLElement | null = null;
+  private savedRange: Range | null = null;
+
+  attach(element: HTMLElement | undefined, html: string): void {
+    this.root = element ?? null;
+    this.savedRange = null;
+    this.clearSelection();
+
+    if (!this.root) return;
+
+    this.root.innerHTML = html.trim() || '<p><br></p>';
+
+    // Normalize legacy <div> wrappers into semantic <p> paragraphs
+    this.root.querySelectorAll(':scope > div:not([class])').forEach((div) => {
+      const p = document.createElement('p');
+      p.innerHTML = div.innerHTML || '<br>';
+      div.replaceWith(p);
+    });
+
+    // Ensure every figure has an editable figcaption in edit mode
+    this.root.querySelectorAll('figure').forEach((figure) => {
+      figure.setAttribute('contenteditable', 'false');
+      figure.querySelector('img')?.setAttribute('draggable', 'false');
+      this.ensureFigcaption(figure);
+    });
+  }
+
+  detach(): void {
+    this.clearSelection();
+    this.savedRange = null;
+    this.root = null;
+  }
+
+  saveSelection(): void {
+    const selection = window.getSelection();
+    if (
+      this.root &&
+      selection &&
+      selection.rangeCount > 0 &&
+      this.root.contains(selection.anchorNode)
+    ) {
+      this.savedRange = selection.getRangeAt(0).cloneRange();
+    } else {
+      this.savedRange = null;
+    }
+  }
+
+  execFormat(command: string, value?: string): void {
+    if (!this.root) return;
+
+    this.root.focus();
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return;
+
+    const range = selection.getRangeAt(0);
+    if (!this.root.contains(range.commonAncestorContainer)) return;
+
+    switch (command) {
+      case 'bold':
+        this.toggleInlineTag(range, selection, 'STRONG');
+        break;
+      case 'italic':
+        this.toggleInlineTag(range, selection, 'EM');
+        break;
+      case 'underline':
+        this.toggleInlineTag(range, selection, 'U');
+        break;
+      case 'formatBlock':
+        if (value) {
+          this.setBlockTag(range, selection, value.toUpperCase());
+        }
+        break;
+      case 'insertUnorderedList':
+        this.toggleUnorderedList(range, selection);
+        break;
+    }
+  }
+
+  handleMouseDown(event: MouseEvent): void {
+    if (!this.root) return;
+
+    const target = event.target as HTMLElement;
+    const caption = target.closest('figcaption') as HTMLElement | null;
+
+    // Allow normal text cursor placement inside figcaption while selecting its figure
+    if (caption && this.root.contains(caption)) {
+      const parentFigure = caption.closest('figure') as HTMLElement | null;
+      if (parentFigure) {
+        this.selectMedia(parentFigure);
+      }
+      return;
+    }
+
+    const mediaTarget =
+      (target.closest('figure') as HTMLElement | null) ||
+      (target.tagName === 'IMG' ? target : null);
+
+    if (mediaTarget && this.root.contains(mediaTarget)) {
+      event.preventDefault();
+      this.selectMedia(mediaTarget);
+    } else {
+      this.clearSelection();
+    }
+  }
+
+  handleKeyDown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    const activeCaption = target?.closest('figcaption') as HTMLElement | null;
+
+    // Handle keys when typing inside an image caption
+    if (activeCaption) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        this.moveCursorAfterFigure(activeCaption.closest('figure'));
+      }
+      return;
+    }
+
+    if (
+      (event.key === 'Backspace' || event.key === 'Delete') &&
+      this.selectedMedia()
+    ) {
+      event.preventDefault();
+      this.removeSelectedMedia();
+      return;
+    }
+
+    // Create a new <p> block on Enter; Shift+Enter keeps an inline <br>
+    if (event.key === 'Enter' && !event.shiftKey && this.root) {
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) return;
+
+      const range = selection.getRangeAt(0);
+      const currentBlock = this.findTopLevelBlock(range.startContainer);
+
+      if (
+        currentBlock &&
+        (currentBlock.tagName === 'UL' || currentBlock.tagName === 'OL')
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      this.splitParagraphAtCursor(range, selection, currentBlock);
+    }
+  }
+
+  insertImage(url: string, alt: string): void {
+    if (!this.root) return;
+
+    const figure = document.createElement('figure');
+    figure.className = 'wp-block-image';
+    figure.setAttribute('contenteditable', 'false');
+
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = alt;
+    img.setAttribute('draggable', 'false');
+    figure.appendChild(img);
+
+    const caption = this.ensureFigcaption(figure);
+
+    const nextParagraph = document.createElement('p');
+    nextParagraph.innerHTML = '<br>';
+
+    if (
+      this.savedRange &&
+      this.root.contains(this.savedRange.commonAncestorContainer)
+    ) {
+      const range = this.savedRange;
+      range.deleteContents();
+      range.insertNode(nextParagraph);
+      range.insertNode(figure);
+      this.savedRange = null;
+    } else {
+      this.root.appendChild(figure);
+      this.root.appendChild(nextParagraph);
+    }
+
+    this.selectMedia(figure);
+    caption.focus();
+  }
+
+  removeSelectedMedia(): void {
+    const mediaEl = this.selectedMedia();
+    if (mediaEl) {
+      mediaEl.remove();
+      this.selectedMedia.set(null);
+    }
+  }
+
+  clearSelection(): void {
+    this.root
+      ?.querySelectorAll('.is-selected')
+      .forEach((el) => el.classList.remove('is-selected'));
+    this.selectedMedia.set(null);
+  }
+
+  getCleanHtml(): string {
+    if (!this.root) return '';
+
+    const clone = this.root.cloneNode(true) as HTMLElement;
+    clone
+      .querySelectorAll('.is-selected')
+      .forEach((el) => el.classList.remove('is-selected'));
+    clone
+      .querySelectorAll('[contenteditable]')
+      .forEach((el) => el.removeAttribute('contenteditable'));
+
+    // Strip empty figcaptions so unused captions are not saved to WordPress
+    clone.querySelectorAll('figcaption').forEach((cap) => {
+      if (!cap.textContent?.trim()) {
+        cap.remove();
+      }
+    });
+
+    return clone.innerHTML.trim();
+  }
+
+  private ensureFigcaption(figure: HTMLElement): HTMLElement {
+    let caption = figure.querySelector('figcaption');
+    if (!caption) {
+      caption = document.createElement('figcaption');
+      figure.appendChild(caption);
+    }
+    caption.setAttribute('contenteditable', 'true');
+    caption.setAttribute('data-placeholder', 'Add a caption...');
+    return caption;
+  }
+
+  private moveCursorAfterFigure(figure: HTMLElement | null): void {
+    if (!figure || !this.root) return;
+
+    let nextBlock = figure.nextElementSibling as HTMLElement | null;
+    if (!nextBlock) {
+      nextBlock = document.createElement('p');
+      nextBlock.innerHTML = '<br>';
+      figure.after(nextBlock);
+    }
+
+    const selection = window.getSelection();
+    if (!selection) return;
+
+    const range = document.createRange();
+    range.setStart(nextBlock, 0);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  private selectMedia(el: HTMLElement): void {
+    this.clearSelection();
+    el.classList.add('is-selected');
+    this.selectedMedia.set(el);
+  }
+
+  private toggleInlineTag(
+    range: Range,
+    selection: Selection,
+    tagName: 'STRONG' | 'EM' | 'U',
+  ): void {
+    if (range.collapsed) return;
+
+    const existingTag = this.findAncestorTag(
+      range.commonAncestorContainer,
+      tagName,
+    );
+    if (existingTag && existingTag.parentNode) {
+      const parent = existingTag.parentNode;
+      while (existingTag.firstChild) {
+        parent.insertBefore(existingTag.firstChild, existingTag);
+      }
+      parent.removeChild(existingTag);
+      return;
+    }
+
+    const wrapper = document.createElement(tagName.toLowerCase());
+    wrapper.appendChild(range.extractContents());
+    range.insertNode(wrapper);
+
+    const newRange = document.createRange();
+    newRange.selectNodeContents(wrapper);
+    selection.removeAllRanges();
+    selection.addRange(newRange);
+  }
+
+  private setBlockTag(
+    range: Range,
+    selection: Selection,
+    targetTag: string,
+  ): void {
+    const block = this.findTopLevelBlock(range.startContainer);
+    if (!block) return;
+
+    const nextTag = block.tagName === targetTag ? 'P' : targetTag;
+    const replacement = document.createElement(nextTag.toLowerCase());
+    replacement.innerHTML = block.innerHTML || '<br>';
+    block.replaceWith(replacement);
+
+    const newRange = document.createRange();
+    newRange.selectNodeContents(replacement);
+    newRange.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(newRange);
+  }
+
+  private toggleUnorderedList(range: Range, selection: Selection): void {
+    const block = this.findTopLevelBlock(range.startContainer);
+    if (!block) return;
+
+    if (block.tagName === 'UL') {
+      const p = document.createElement('p');
+      p.innerHTML =
+        block.querySelector('li')?.innerHTML || block.textContent || '<br>';
+      block.replaceWith(p);
+      return;
+    }
+
+    const ul = document.createElement('ul');
+    const li = document.createElement('li');
+    li.innerHTML = block.innerHTML || '<br>';
+    ul.appendChild(li);
+    block.replaceWith(ul);
+
+    const newRange = document.createRange();
+    newRange.selectNodeContents(li);
+    newRange.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(newRange);
+  }
+
+  private splitParagraphAtCursor(
+    range: Range,
+    selection: Selection,
+    currentBlock: HTMLElement | null,
+  ): void {
+    if (!this.root) return;
+
+    range.deleteContents();
+    const newP = document.createElement('p');
+
+    if (currentBlock && currentBlock !== this.root) {
+      const tailRange = document.createRange();
+      tailRange.setStart(range.endContainer, range.endOffset);
+      tailRange.setEndAfter(currentBlock.lastChild || currentBlock);
+
+      newP.appendChild(tailRange.extractContents());
+
+      if (
+        !currentBlock.textContent?.trim() &&
+        !currentBlock.querySelector('img')
+      ) {
+        currentBlock.textContent = '';
+        currentBlock.appendChild(document.createElement('br'));
+      }
+      if (!newP.textContent?.trim() && !newP.querySelector('img')) {
+        newP.textContent = '';
+        newP.appendChild(document.createElement('br'));
+      }
+
+      currentBlock.after(newP);
+    } else {
+      newP.appendChild(document.createElement('br'));
+      this.root.appendChild(newP);
+    }
+
+    const cursorRange = document.createRange();
+    cursorRange.setStart(newP, 0);
+    cursorRange.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(cursorRange);
+  }
+
+  private findTopLevelBlock(node: Node | null): HTMLElement | null {
+    let current: Node | null = node;
+    while (current && current !== this.root) {
+      if (current.parentNode === this.root && current instanceof HTMLElement) {
+        return current;
+      }
+      current = current.parentNode;
+    }
+    return null;
+  }
+  private findAncestorTag(
+    node: Node | null,
+    tagName: string,
+  ): HTMLElement | null {
+    let current: Node | null = node;
+    while (current && current !== this.root) {
+      if (current instanceof HTMLElement && current.tagName === tagName) {
+        return current;
+      }
+      current = current.parentNode;
+    }
+    return null;
+  }
+}

@@ -1,19 +1,33 @@
-// Global Variables & Configuration Design Tokens
+@use "../../../styles/page-host-mixin" as *
+
+// Design Tokens (синхронизировано с Dashboard и Chronicle)
+$paper-bg: rgba(250, 248, 245, 0.72)
+$card-glass-bg: rgba(255, 255, 255, 0.68)
+$panel-glass-bg: rgba(255, 255, 255, 0.78)
+$border-color: #ddd
+$text-ink: #1a1a1a
+$text-muted: #767680
+$font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
 $border-radius-lg: 16px
 $border-radius-sm: 12px
-$transition-base: all 0.25s cubic-bezier(0.4, 0, 0.2, 1)
-$glass-background: rgba(255, 255, 255, 0.48)
-$glass-backdrop: blur(3px)
 
-.header-row-container
+.page
+  max-width: 1840px
+  margin: 0 auto
+  padding: 16px 20px 32px
   display: flex
-  align-items: center
-  justify-content: space-between
-  width: 100%
-  gap: 20px
-  position: relative
-  z-index: 10
-  background: rgba(255, 255, 255, 0.85)
+  flex-direction: column
+  gap: 16px
+  box-sizing: border-box
+
+  h2
+    margin: 0
+    font-family: Georgia, serif
+    font-size: 24px
+    font-weight: 700
+    line-height: 1.2
+    color: #1a1a1a
+    letter-spacing: -0.2px
 
 .day-navigation-container
   display: flex
@@ -24,13 +38,14 @@ $glass-backdrop: blur(3px)
     padding: 8px 16px
     cursor: pointer
 
+// 1. Фон страницы (погода или заглушка)
 .dashboard-bg
   position: fixed
   top: 0
   left: 0
   width: 100%
   height: 100%
-  z-index: -1
+  background-color: #faf8f5
   background-size: cover
   background-position: center
   background-repeat: no-repeat
@@ -39,127 +54,210 @@ $glass-backdrop: blur(3px)
 
 .day-dashboard
   position: relative
-  width: 100%
-  min-height: 100%
-  padding: 1.5rem
+  max-width: 1840px
   box-sizing: border-box
-  border-radius: $border-radius-lg
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05)
   z-index: 0
-  isolation: isolate
 
   @media (max-width: 768px)
-    padding: 0.75rem
-    margin-top: 0.5rem
+    padding: 8px
 
-  .dashboard-card
-    width: 100%
-    max-width: 100%
-    background: $glass-background
-    backdrop-filter: $glass-backdrop
-    -webkit-backdrop-filter: $glass-backdrop
-    border: 1px solid rgba(255, 255, 255, 0.5)
-    border-radius: $border-radius-lg
-    padding: 2.0rem
-    box-sizing: border-box
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06)
-    margin-top: 2rem // Fixed arbitrary top margin overlapping issues
+// 2. Шапка и календарь в верхнем правом углу
+.header-row-container
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 16px
+  width: 100%
+  box-sizing: border-box
+  background: $paper-bg
+  position: relative
+  z-index: 10
+  backdrop-filter: blur(6px)
+  -webkit-backdrop-filter: blur(6px)
+  border: 1px solid rgba(255, 255, 255, 0.5)
+  border-radius: $border-radius-lg
+  padding: 8px 16px
 
-    @media (max-width: 768px)
-      padding: 1.5rem 1rem
+  @media (max-width: 768px)
+    flex-wrap: wrap
+    padding: 8px 10px
+    gap: 8px
 
-  .dashboard-header
-    width: 100%
+.header-left
+  display: flex
+  flex-direction: column
+  gap: 8px
+
+.header-calendar-corner
+  margin-left: auto
+  flex-shrink: 0
+
+.day-navigation-container
+  display: flex
+  align-items: center
+  gap: 8px
+
+.paper-btn
+  font-family: $font-serif
+  font-size: 11px
+  font-weight: 600
+  letter-spacing: 0.3px
+  padding: 4px 11px
+  background: $panel-glass-bg
+  color: $text-ink
+  border: 1px solid $border-color
+  cursor: pointer
+  transition: background-color 0.15s ease, border-color 0.15s ease
+
+  &:hover
+    background: #faf8f5
+    border-color: #888
+
+// Главная полупрозрачная карточка контента
+.dashboard-card
+  margin-top: 16px
+  padding: 16px
+  background: $card-glass-bg
+  backdrop-filter: blur(6px)
+  -webkit-backdrop-filter: blur(6px)
+  border: 1px solid $border-color
+  border-radius: $border-radius-lg
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06)
+  display: flex
+  flex-direction: column
+  gap: 16px
+  box-sizing: border-box
+
+  @media (max-width: 768px)
+    margin-top: 8px
+    padding: 8px
+    border-radius: 10px
+    gap: 10px
+
+// 3. Сетка: WordPress слева на всю высоту, справа всё остальное в столбик
+.day-main-grid
+  display: grid
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr)
+  gap: 16px
+  align-items: stretch
+
+  // 5. Компактный режим — всё в один столбик
+  @media (max-width: 1024px)
+    grid-template-columns: minmax(0, 1fr)
+    gap: 12px
+
+.col-wordpress
+  display: flex
+  flex-direction: column
+  min-width: 0
+
+  // Растягиваем компонент WordPress на 100% высоты левой колонки
+  ::ng-deep > *
+    flex: 1
     display: flex
     flex-direction: column
 
-  .section-heading
-    font-size: 1.25rem
-    font-weight: 700
-    margin-top: 0
-    margin-bottom: 1rem
-    color: var(--mat-sys-on-surface, #1e1e24)
+  ::ng-deep .chronicle-panel
+    flex: 1
+    display: flex
+    flex-direction: column
+    background: $panel-glass-bg
+
+  ::ng-deep .diary-article,
+  ::ng-deep .empty-diary
+    flex: 1
+    display: flex
+    flex-direction: column
+
+  ::ng-deep .empty-diary
+    justify-content: flex-start
+    background: transparent
+
+.col-sidebar
+  display: flex
+  flex-direction: column
+  gap: 16px
+  min-width: 0
+
+  @media (max-width: 768px)
+    gap: 10px
+
+// Панели в стиле Dashboard с сохранением полупрозрачности
+.sidebar-panel
+  background: $panel-glass-bg
+  border: 1px solid $border-color
+  border-radius: $border-radius-sm
+  overflow: hidden
+
+  .panel-header
+    padding: 8px 12px
+    background: $paper-bg
+    border-bottom: 1px solid $border-color
+    display: flex
+    align-items: baseline
+    gap: 8px
+
+  .panel-title
+    font-family: Georgia, serif
+    font-size: 10px
+    font-weight: 900
+    letter-spacing: 1.5px
     text-transform: uppercase
-    letter-spacing: 0.5px
+    margin: 0
+    color: $text-ink
 
-  .section-heading-accent
-    font-size: 1.4rem
+  .panel-subtitle
+    font-size: 10px
+    color: $text-muted
+    font-style: italic
+
+  .panel-body
+    padding: 12px
+    background: white
+
+    &.table-scroll
+      padding: 0
+      overflow-x: auto
+
+// 4. Лента Immich во всю ширину внизу страницы
+.immich-full-strip
+  width: 100%
+
+// Стилизация таблиц Material под стили Dashboard
+::ng-deep .day-dashboard table[mat-table]
+  width: 100%
+  background: transparent !important
+  font-family: $font-serif
+
+  th.mat-mdc-header-cell,
+  th.mat-header-cell
+    font-family: Georgia, serif
+    font-size: 10px
     font-weight: 700
-    margin: 0 0 1rem 0
-    padding-left: 0.75rem
-    color: var(--mat-sys-on-surface, #1e1e24)
-    border-left: 4px solid transparent
+    letter-spacing: 0.8px
+    text-transform: uppercase
+    color: $text-muted
+    background: rgba(250, 248, 245, 0.5)
+    padding: 6px 10px
 
-    &.expense-accent
-      border-left-color: var(--mat-sys-error, #ba1a1a)
-    &.income-accent
-      border-left-color: #2e7d32
-    &.summary-accent
-      border-left-color: #512e70
+  td.mat-mdc-cell,
+  td.mat-cell
+    font-family: $font-serif
+    font-size: 12px
+    color: $text-ink
+    padding: 6px 10px
+    border-bottom-color: rgba(221, 221, 221, 0.7)
 
-  .dashboard-content
-    margin-bottom: 2.5rem
+  @media (max-width: 768px)
+    tr.mat-mdc-header-row,
+    tr.mat-header-row,
+    tr.mat-mdc-row,
+    tr.mat-row
+      height: 30px !important
 
-  .dashboard-content-split
-    display: grid
-    grid-template-columns: 1.5fr 1fr // Improved top layout distribution balance
-    gap: 2rem
-    align-items: stretch
-    margin-bottom: 2.5rem
-
-    @media (max-width: 1024px)
-      grid-template-columns: 1fr
-      gap: 2rem
-
-  .ledger-sidebar
-    background: var(--mat-sys-surface, rgba(255, 255, 255, 0.6))
-    border: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.05))
-    padding: 1.5rem
-    border-radius: $border-radius-sm
-    display: flex
-    flex-direction: column
-
-    .ledger-grid
-      display: flex
-      flex-direction: column
-      gap: 1.15rem
-      width: 100%
-
-  .financial-details-section
-    display: flex
-    flex-direction: column
-    gap: 2.5rem
-    margin-bottom: 2.5rem
-    min-height: 200px
-
-  .finance-block
-    width: 100%
-
-  .logs-container
-    background: var(--mat-sys-surface, #ffffff)
-    border: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.05))
-    border-radius: $border-radius-sm
-    padding: 1.5rem
-    width: 100%
-    box-sizing: border-box
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.01)
-    overflow-x: auto
-
-    .expenses-container
-      min-height: 400px
-
-    .income-container
-      min-height: 100px
-
-  .dashboard-content
-    display: flex
-    flex-direction: column
-    gap: 2.5rem
-    width: 100%
-    margin-bottom: 2.5rem
-
-  .dashboard-footer-content
-    display: flex
-    flex-direction: column
-    gap: 2.5rem
-    width: 100%
+    th.mat-mdc-header-cell,
+    th.mat-header-cell,
+    td.mat-mdc-cell,
+    td.mat-cell
+      padding: 4px 6px !important
+      font-size: 11px !important
