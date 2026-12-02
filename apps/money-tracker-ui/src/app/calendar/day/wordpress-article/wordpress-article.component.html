@@ -131,8 +131,8 @@
     </article>
   }
 
-  @if (wpArticle && wpArticle.length > 0) {
-    @for (article of wpArticle; track article.id) {
+  @if (articles().length > 0) {
+    @for (article of articles(); track article.id) {
       <article class="diary-article" [class.is-editing-mode]="isArticleBeingEdited(article.id)">
         @if (isArticleBeingEdited(article.id)) {
           <div class="editable-rect cover-rect" [class.has-cover]="!!featuredImagePreview()">
@@ -236,7 +236,7 @@
         }
       </article>
     }
-  } @else if (!isCreatingNew()) {
+  } @else if (!isCreatingNew() && !isEditing()) {
     <div class="empty-diary">
       <p>No entries for today...</p>
       <button type="button" class="paper-btn primary" (click)="startCreate()">

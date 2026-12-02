@@ -266,7 +266,8 @@ export class DayComponent implements OnInit, OnDestroy {
           }
           this.expensesSum = result.expensesSum;
           this.incomeSum = result.incomeSum;
-          this.wpArticle = (result.wpArticle || []).map(
+          this.wpArticle = (result.wpArticle || [])
+            .map(
             (article: WordPressArticle) => {
               // Extract the original full-size image URL straight from the embedded payload structure
               const mediaItem = article._embedded?.['wp:featuredmedia']?.[0];
@@ -304,12 +305,16 @@ export class DayComponent implements OnInit, OnDestroy {
           return throwError(() => err);
         }),
         finalize(() => {
-          // This runs on 'complete' and 'error'
           this.loading = false;
         }),
       );
     }
     return of(undefined);
+  }
+
+  /** Re-fetches all day data from the server. Used after article save. */
+  refresh(): void {
+    this.loadData().subscribe();
   }
 
   private loadRandomImage(dayString: string): void {

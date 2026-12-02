@@ -164,6 +164,7 @@
           <app-wordpress-article
             [wpArticle]="wpArticle"
             [date]="date"
+            (articleSaved)="refresh()"
           ></app-wordpress-article>
         </section>
 

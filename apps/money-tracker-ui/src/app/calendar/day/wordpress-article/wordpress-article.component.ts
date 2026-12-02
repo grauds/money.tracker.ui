@@ -4,6 +4,8 @@ import {
   Output,
   EventEmitter,
   OnInit,
+  OnChanges,
+  SimpleChanges,
   ViewChild,
   ElementRef,
   ChangeDetectionStrategy,
@@ -19,6 +21,7 @@ import {
 } from '@clematis-shared/model';
 import { WordpressService } from '@clematis-shared/shared-components';
 import { WysiwygEditor } from './wysiwyg-editor';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-wordpress-article',
@@ -28,7 +31,7 @@ import { WysiwygEditor } from './wysiwyg-editor';
   styleUrl: './wordpress-article.component.sass',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WordpressArticleComponent implements OnInit {
+export class WordpressArticleComponent implements OnInit, OnChanges {
   @Input() wpArticle: WordPressArticle[] = [];
   @Input() date: string | undefined;
   @Output() articleSaved = new EventEmitter<void>();
@@ -37,6 +40,9 @@ export class WordpressArticleComponent implements OnInit {
   @ViewChild('editorArea') editorArea?: ElementRef<HTMLDivElement>;
 
   readonly editor = new WysiwygEditor();
+
+  // Internal managed state — owns the articles list
+  articles = signal<WordPressArticle[]>([]);
 
   isEditing = signal(false);
   isCreatingNew = signal(false);
@@ -68,10 +74,19 @@ export class WordpressArticleComponent implements OnInit {
     return this.availableTags().filter((tag) => selected.has(tag.id));
   });
 
-  constructor(private wordpressService: WordpressService) {}
+  constructor(
+    private wordpressService: WordpressService,
+    private sanitizer: DomSanitizer,
+  ) {}
 
   ngOnInit(): void {
     this.loadTags();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['wpArticle']) {
+      this.articles.set([...this.wpArticle]);
+    }
   }
 
   loadTags(): void {
@@ -90,7 +105,7 @@ export class WordpressArticleComponent implements OnInit {
   }
 
   startCreate(): void {
-    if (this.wpArticle && this.wpArticle.length > 0) return;
+    if (this.articles().length > 0) return;
 
     this.errorMessage.set(null);
     this.isCreatingNew.set(true);
@@ -295,11 +310,12 @@ export class WordpressArticleComponent implements OnInit {
     const id = this.editingArticleId();
 
     if (id) {
+      // Update existing article
       this.wordpressService.updateArticle(id, payload).subscribe({
         next: () => {
           this.isSaving.set(false);
           this.cancelEdit();
-          this.articleSaved.emit();
+          this.reFetchArticles();
         },
         error: () => {
           this.isSaving.set(false);
@@ -307,20 +323,76 @@ export class WordpressArticleComponent implements OnInit {
         },
       });
     } else {
+      // Create new article — optimistically add it first
       payload.date = this.buildWordpressDateString(this.date);
+      const optimisticArticle: WordPressArticle = {
+        id: 0,
+        date: payload.date,
+        title: { rendered: payload.title },
+        content: { rendered: payload.content, safeRendered: null },
+        excerpt: { rendered: '', safeRendered: null, protected: false },
+        tags: payload.tags,
+        ...(payload.featured_media !== undefined
+          ? { featured_media: payload.featured_media }
+          : {}),
+      };
+
+      this.articles.update((prev) => [...prev, optimisticArticle]);
 
       this.wordpressService.createArticle(payload).subscribe({
         next: () => {
           this.isSaving.set(false);
           this.cancelEdit();
-          this.articleSaved.emit();
+          this.reFetchArticles();
         },
         error: () => {
           this.isSaving.set(false);
+          // Roll back optimistic article on failure
+          this.articles.update((prev) => prev.filter((a) => a.id !== 0));
           this.errorMessage.set('Failed to create entry.');
         },
       });
     }
+  }
+
+  /** Re-fetches articles from the server and updates the internal list. */
+  private reFetchArticles(): void {
+    if (!this.date) return;
+
+    this.wordpressService.getArticlesByDay(this.date).subscribe({
+      next: (articles) => {
+        this.articles.set(
+          (articles || []).map((article) => {
+            const mediaItem = article._embedded?.['wp:featuredmedia']?.[0];
+            const featuredImageUrl =
+              mediaItem?.media_details?.sizes?.['full']?.source_url ||
+              mediaItem?.source_url ||
+              '';
+            return {
+              ...article,
+              featuredImageUrl,
+              content: {
+                ...article.content,
+                safeRendered: this.sanitizer.bypassSecurityTrustHtml(
+                  article.content.rendered,
+                ),
+              },
+              excerpt: {
+                ...article.excerpt,
+                safeRendered: article.excerpt?.rendered
+                  ? this.sanitizer.bypassSecurityTrustHtml(
+                      article.excerpt.rendered,
+                    )
+                  : null,
+              },
+            };
+          }),
+        );
+      },
+      error: () => {
+        this.errorMessage.set('Failed to refresh entries.');
+      },
+    });
   }
 
   getArticleTags(article: WordPressArticle): WordPressTag[] {
