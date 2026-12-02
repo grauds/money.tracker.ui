@@ -52,8 +52,9 @@ export class DayComponent implements OnInit, OnDestroy {
 
   loading = false;
   statsLoading = true;
-  incomeLoaded: boolean | undefined = undefined;
-  expencesLoaded: boolean | undefined = undefined;
+
+  incomeCollapsed = true;
+  expensesCollapsed = true;
 
   date: string | undefined = undefined;
   currency: MoneyType;
@@ -145,27 +146,13 @@ export class DayComponent implements OnInit, OnDestroy {
       });
   }
 
-  setIncomeLoaded($event: boolean) {
-    setTimeout(() => {
-      this.incomeLoaded = !$event;
-    });
-  }
-
-  setExpensesLoaded($event: boolean) {
-    setTimeout(() => {
-      this.expencesLoaded = !$event;
-    });
-  }
-
   canDisplayGallery(): boolean {
     const hasIncome =
-      !!this.incomeLoaded &&
       this.incomeSum !== undefined &&
-      this.incomeSum >= 0;
+      this.incomeSum > 0;
     const hasExpenses =
-      !!this.expencesLoaded &&
       this.expensesSum !== undefined &&
-      this.expensesSum >= 0;
+      this.expensesSum > 0;
 
     return hasIncome || hasExpenses;
   }
@@ -271,13 +258,16 @@ export class DayComponent implements OnInit, OnDestroy {
             this.weatherData = new WeatherObservation(
               rawResult?.['_embedded']?.['observations'][0],
             );
+          } else {
+            this.weatherData = null;
           }
           if (this.date) {
             this.loadRandomImage(this.date);
           }
           this.expensesSum = result.expensesSum;
           this.incomeSum = result.incomeSum;
-          this.wpArticle = (result.wpArticle || []).map(
+          this.wpArticle = (result.wpArticle || [])
+            .map(
             (article: WordPressArticle) => {
               // Extract the original full-size image URL straight from the embedded payload structure
               const mediaItem = article._embedded?.['wp:featuredmedia']?.[0];
@@ -311,15 +301,20 @@ export class DayComponent implements OnInit, OnDestroy {
           return of(undefined);
         }),
         catchError((err) => {
+          this.weatherData = null;
           return throwError(() => err);
         }),
         finalize(() => {
-          // This runs on 'complete' and 'error'
           this.loading = false;
         }),
       );
     }
     return of(undefined);
+  }
+
+  /** Re-fetches all day data from the server. Used after article save. */
+  refresh(): void {
+    this.loadData().subscribe();
   }
 
   private loadRandomImage(dayString: string): void {
@@ -415,6 +410,16 @@ export class DayComponent implements OnInit, OnDestroy {
   clearPreviousData() {
     this.incomeSum = 0;
     this.expensesSum = 0;
+    this.weatherData = null;
+    this.statsLoading = true;
+  }
+
+  toggleIncome(): void {
+    this.incomeCollapsed = !this.incomeCollapsed;
+  }
+
+  toggleExpenses(): void {
+    this.expensesCollapsed = !this.expensesCollapsed;
   }
 
   ngOnDestroy(): void {

@@ -67,8 +67,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
   CurrencySpacePipe,
   EnvironmentService,
-  SharedComponentsModule,
-  TelegramFeedComponent
+  SharedComponentsModule
 } from '@clematis-shared/shared-components';
 
 import { AgentCommoditiesComponent } from './expenses/agent-commodities/agent-commodities.component';
@@ -94,7 +93,7 @@ import {
 import { PhotoGalleryComponent } from "./calendar/day/photo-gallery/photo-gallery.component";
 import { CalendarDayComponent } from "./calendar/day/calendar-day/calendar-day.component";
 import { WordpressArticleComponent } from "./calendar/day/wordpress-article/wordpress-article.component";
-import { TimelineComponent } from "./calendar/day/timeline/timeline.component";
+import { TimelineComponent } from "./workspace/timeline/timeline.component";
 
 // Dashboard
 import {
@@ -172,13 +171,11 @@ import {
     RouterLinkActive,
     CurrencySpacePipe,
     SharedComponentsModule,
-    TelegramFeedComponent,
     PhotoGalleryComponent,
     CalendarDayComponent,
     WordpressArticleComponent,
     TimelineComponent,
     CashFlowPoolComponent,
-    CategoryRankingCardComponent,
     CategoryRankingCardComponent,
     NgxEchartsDirective
   ],

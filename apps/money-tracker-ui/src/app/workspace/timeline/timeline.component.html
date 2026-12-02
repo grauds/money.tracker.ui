@@ -7,9 +7,9 @@
         routerLinkActive="active"
         class="timeline-tick"
         [attr.title]="bucket.label">
-        <span class="year-label">{{ bucket.yearLabel || bucket.year }}</span>
+        <span class="year-label">{{ bucket.label || bucket.year }}</span>
         <span class="dot"></span>
-        <span class="bubble-label">{{ bucket.label }}</span>
+        <span class="bubble-label">{{ bucket.yearLabel}}</span>
       </a>
     }
   </div>

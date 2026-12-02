@@ -1,24 +1,45 @@
 @if (isLoading()) {
-  <!-- -->
-} @else if (hasError()) {
-  <div class="gallery-error-fallback">Could not retrieve images from Immich.</div>
-} @else if (imageUrls() && imageUrls().length > 0) {
   <div class="ribbon-container">
-    <!-- Navigation Buttons -->
-    <button class="nav-btn prev" (click)="galleryTrack.scrollBy({ left: -400, behavior: 'smooth' })" aria-label="Scroll Left">
-      &larr;
-    </button>
-    <button class="nav-btn next" (click)="galleryTrack.scrollBy({ left: 400, behavior: 'smooth' })" aria-label="Scroll Right">
-      &rarr;
-    </button>
-
-    <!-- Scrollable Track Frame -->
-    <div class="ribbon-track" #galleryTrack>
+    <div class="ribbon-track" style="pointer-events: none;">
       <div class="ribbon-group">
-        @for (url of imageUrls(); track $index) {
-          <img [src]="url" alt="Immich Photo" />
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton-image"></div>
         }
       </div>
     </div>
+  </div>
+} @else {
+  <div class="ribbon-container">
+    @if (hasError()) {
+      <div class="ribbon-track">
+        <div class="ribbon-group">
+          <div class="empty-strip error">Error loading photos. Please try again later.</div>
+        </div>
+      </div>
+    } @else if (imageUrls() && imageUrls().length > 0) {
+      <!-- Navigation Buttons -->
+      <button class="nav-btn prev" (click)="galleryTrack.scrollBy({ left: -400, behavior: 'smooth' })" aria-label="Scroll Left">
+        &larr;
+      </button>
+      <button class="nav-btn next" (click)="galleryTrack.scrollBy({ left: 400, behavior: 'smooth' })" aria-label="Scroll Right">
+        &rarr;
+      </button>
+
+      <!-- Scrollable Track Frame -->
+      <div class="ribbon-track" #galleryTrack>
+        <div class="ribbon-group">
+          @for (url of imageUrls(); track $index) {
+            <img [src]="url" alt="Immich Photo" />
+          }
+        </div>
+      </div>
+    } @else {
+      <!-- Empty film strip -->
+      <div class="ribbon-track">
+        <div class="ribbon-group">
+          <div class="empty-strip">No photos found for this date</div>
+        </div>
+      </div>
+    }
   </div>
 }
