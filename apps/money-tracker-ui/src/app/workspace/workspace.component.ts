@@ -35,7 +35,7 @@ export class WorkspaceComponent implements OnInit {
       } else {
         buckets.push({
           id: `${year}-01-01`,
-          label: `Jan 1, ${year}`,
+          label: `${year}`,
           year: year,
           yearLabel: `${year}`,
         });

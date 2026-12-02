@@ -168,12 +168,12 @@
         </section>
 
         <aside class="col-sidebar">
-          @if (weatherData) {
+          @if (weatherData != null && !statsLoading) {
             <div class="sidebar-panel">
               <div class="panel-header">
                 <lib-newspaper-header
                   [title]="'Weather'"
-                  [subtitle]="'Historical data from Korolev'"
+                  [subtitle]="'From the history of observations'"
                 >
                 </lib-newspaper-header>
               </div>
@@ -181,6 +181,38 @@
                 <app-weather-dashboard-panel [weatherData]="weatherData">
                 </app-weather-dashboard-panel>
               </div>
+            </div>
+          } @else {
+            <div class="sidebar-panel">
+              <div class="panel-header">
+                <lib-newspaper-header
+                  [title]="'Weather'"
+                  [subtitle]="'From the history of observations'"
+                >
+                </lib-newspaper-header>
+              </div>
+              @if (statsLoading) {
+                <div class="panel-body">
+                  <div class="skeleton-panel">
+                    <div class="skeleton-row">
+                      <div class="skeleton-cell" style="width: 60px; height: 40px;"></div>
+                      <div class="skeleton-cell" style="flex: 1;"></div>
+                    </div>
+                    <div class="skeleton-row">
+                      <div class="skeleton-cell" style="width: 80px;"></div>
+                      <div class="skeleton-cell" style="width: 80px;"></div>
+                      <div class="skeleton-cell" style="width: 80px;"></div>
+                    </div>
+                    <div class="skeleton-row">
+                      <div class="skeleton-cell" style="flex: 1;"></div>
+                    </div>
+                  </div>
+                </div>
+              } @else {
+                <div class="panel-body">
+                  <div class="no-observations">No observations for today</div>
+                </div>
+              }
             </div>
           }
 
@@ -204,54 +236,127 @@
             </div>
           }
 
-          @if (incomeSum) {
-            <div class="sidebar-panel">
-              <div class="panel-header">
+          @if (incomeSum !== undefined) {
+            <div class="sidebar-panel collapsible-panel">
+              <div class="panel-header panel-header-toggle" (click)="(incomeSum ?? 0) > 0 && toggleIncome()">
                 <lib-newspaper-header
                   [title]="'Income'"
                 >
                 </lib-newspaper-header>
+                @if ((incomeSum ?? 0) > 0) {
+                  <span class="toggle-icon" [class.expanded]="!incomeCollapsed">&#9654;</span>
+                }
               </div>
-              <div class="panel-body table-scroll">
-                <app-entity-list
-                  [tableTemplate]="incomeTable"
-                  [searchServiceOverride]="incomeService"
-                  [searchRequest]="{
-                  queryArguments: getQueryArguments(),
-                  queryName: getQueryName()
-                }"
-                  [sort]="getSort()"
-                  [cookieStateKey]="'day-income'"
-                  [updateRouterState]="false"
-                  (loading$)="setIncomeLoaded($event)"
+              <div class="panel-body table-scroll panel-body-collapsible" [class.collapsed]="incomeCollapsed && (incomeSum ?? 0) > 0">
+                @if ((incomeSum ?? 0) > 0) {
+                  <app-entity-list
+                    [tableTemplate]="incomeTable"
+                    [searchServiceOverride]="incomeService"
+                    [searchRequest]="{
+                    queryArguments: getQueryArguments(),
+                    queryName: getQueryName()
+                  }"
+                    [sort]="getSort()"
+                    [cookieStateKey]="'day-income'"
+                    [updateRouterState]="false"
+                  >
+                  </app-entity-list>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="sidebar-panel collapsible-panel" [class.no-data]="(incomeSum ?? 0) <= 0">
+              <div class="panel-header panel-header-toggle" (click)="(incomeSum ?? 0) > 0 && toggleIncome()">
+                <lib-newspaper-header
+                  [title]="'Income'"
                 >
-                </app-entity-list>
+                </lib-newspaper-header>
+                @if ((incomeSum ?? 0) > 0) {
+                  <span class="toggle-icon" [class.expanded]="!incomeCollapsed">&#9654;</span>
+                }
+              </div>
+              <div class="panel-body table-scroll panel-body-collapsible" [class.collapsed]="incomeCollapsed && (incomeSum ?? 0) > 0">
+                <div class="skeleton-panel">
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                </div>
               </div>
             </div>
           }
 
-          @if (expensesSum) {
-            <div class="sidebar-panel">
-              <div class="panel-header">
+          @if (expensesSum !== undefined) {
+            <div class="sidebar-panel collapsible-panel">
+              <div class="panel-header panel-header-toggle" (click)="(expensesSum ?? 0) > 0 && toggleExpenses()">
                 <lib-newspaper-header
                   [title]="'Expenses'"
                 >
                 </lib-newspaper-header>
+                @if ((expensesSum ?? 0) > 0) {
+                  <span class="toggle-icon" [class.expanded]="!expensesCollapsed">&#9654;</span>
+                }
               </div>
-              <div class="panel-body table-scroll">
-                <app-entity-list
-                  [tableTemplate]="expensesTable"
-                  [searchServiceOverride]="expensesService"
-                  [searchRequest]="{
-                  queryArguments: getQueryArguments(),
-                  queryName: getQueryName()
-                }"
-                  [sort]="getSort()"
-                  [cookieStateKey]="'day-expenses'"
-                  [updateRouterState]="false"
-                  (loading$)="setExpensesLoaded($event)"
+              <div class="panel-body table-scroll panel-body-collapsible" [class.collapsed]="expensesCollapsed && (expensesSum ?? 0) > 0">
+                @if ((expensesSum ?? 0) > 0) {
+                  <app-entity-list
+                    [tableTemplate]="expensesTable"
+                    [searchServiceOverride]="expensesService"
+                    [searchRequest]="{
+                      queryArguments: getQueryArguments(),
+                      queryName: getQueryName()
+                    }"
+                    [sort]="getSort()"
+                    [cookieStateKey]="'day-expenses'"
+                    [updateRouterState]="false"
+                  >
+                  </app-entity-list>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="sidebar-panel collapsible-panel" [class.no-data]="(expensesSum ?? 0) <= 0">
+              <div class="panel-header panel-header-toggle" (click)="(expensesSum ?? 0) > 0 && toggleExpenses()">
+                <lib-newspaper-header
+                  [title]="'Expenses'"
                 >
-                </app-entity-list>
+                </lib-newspaper-header>
+                @if ((expensesSum ?? 0) > 0) {
+                  <span class="toggle-icon" [class.expanded]="!expensesCollapsed">&#9654;</span>
+                }
+              </div>
+              <div class="panel-body table-scroll panel-body-collapsible" [class.collapsed]="expensesCollapsed && (expensesSum ?? 0) > 0">
+                <div class="skeleton-panel">
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="width: 60px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="width: 60px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="width: 60px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                </div>
               </div>
             </div>
           }
@@ -271,6 +376,23 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <div class="header-row-container">
+
+    <!-- Right Side: Navigation Buttons -->
+    <div class="day-navigation-container" style="display: flex; align-items: center; gap: 15px; flex-shrink: 0;">
+      <!-- Back Button -->
+      <button (click)="navigateDay(-1)" class="btn btn-secondary">
+        &larr; Previous Day
+      </button>
+
+      <!-- Forward Button -->
+      <button (click)="navigateDay(1)" class="btn btn-secondary">
+        Next Day &rarr;
+      </button>
+    </div>
+
   </div>
 </div>
 }

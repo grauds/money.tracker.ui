@@ -52,8 +52,9 @@ export class DayComponent implements OnInit, OnDestroy {
 
   loading = false;
   statsLoading = true;
-  incomeLoaded: boolean | undefined = undefined;
-  expencesLoaded: boolean | undefined = undefined;
+
+  incomeCollapsed = true;
+  expensesCollapsed = true;
 
   date: string | undefined = undefined;
   currency: MoneyType;
@@ -145,27 +146,13 @@ export class DayComponent implements OnInit, OnDestroy {
       });
   }
 
-  setIncomeLoaded($event: boolean) {
-    setTimeout(() => {
-      this.incomeLoaded = !$event;
-    });
-  }
-
-  setExpensesLoaded($event: boolean) {
-    setTimeout(() => {
-      this.expencesLoaded = !$event;
-    });
-  }
-
   canDisplayGallery(): boolean {
     const hasIncome =
-      !!this.incomeLoaded &&
       this.incomeSum !== undefined &&
-      this.incomeSum >= 0;
+      this.incomeSum > 0;
     const hasExpenses =
-      !!this.expencesLoaded &&
       this.expensesSum !== undefined &&
-      this.expensesSum >= 0;
+      this.expensesSum > 0;
 
     return hasIncome || hasExpenses;
   }
@@ -271,6 +258,8 @@ export class DayComponent implements OnInit, OnDestroy {
             this.weatherData = new WeatherObservation(
               rawResult?.['_embedded']?.['observations'][0],
             );
+          } else {
+            this.weatherData = null;
           }
           if (this.date) {
             this.loadRandomImage(this.date);
@@ -311,6 +300,7 @@ export class DayComponent implements OnInit, OnDestroy {
           return of(undefined);
         }),
         catchError((err) => {
+          this.weatherData = null;
           return throwError(() => err);
         }),
         finalize(() => {
@@ -415,6 +405,16 @@ export class DayComponent implements OnInit, OnDestroy {
   clearPreviousData() {
     this.incomeSum = 0;
     this.expensesSum = 0;
+    this.weatherData = null;
+    this.statsLoading = true;
+  }
+
+  toggleIncome(): void {
+    this.incomeCollapsed = !this.incomeCollapsed;
+  }
+
+  toggleExpenses(): void {
+    this.expensesCollapsed = !this.expensesCollapsed;
   }
 
   ngOnDestroy(): void {

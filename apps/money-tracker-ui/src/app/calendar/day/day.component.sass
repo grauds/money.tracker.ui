@@ -197,19 +197,58 @@ $border-radius-sm: 12px
     align-items: baseline
     gap: 8px
 
-  .panel-title
-    font-family: Georgia, serif
-    font-size: 10px
-    font-weight: 900
-    letter-spacing: 1.5px
-    text-transform: uppercase
-    margin: 0
-    color: $text-ink
+    &.panel-header-toggle
+      cursor: pointer
+      user-select: none
+      transition: background-color 0.15s ease
+      display: flex
+      align-items: center
+      justify-content: space-between
+      width: 100%
 
-  .panel-subtitle
-    font-size: 10px
-    color: $text-muted
-    font-style: italic
+      &:hover
+        background: darken($paper-bg, 3%)
+
+      .toggle-icon
+        display: inline-block
+        width: 16px
+        font-size: 10px
+        line-height: 1
+        color: $text-muted
+        transition: transform 0.2s ease
+        transform: rotate(-90deg)
+
+        &.expanded
+          transform: rotate(0deg)
+
+  .panel-body-collapsible
+    overflow: hidden
+    transition: max-height 0.3s ease, opacity 0.2s ease
+
+    &.collapsed
+      max-height: 0 !important
+      opacity: 0
+      height: 0
+      padding: 0 12px
+
+  // Skeleton loading
+  .skeleton-panel
+    display: flex
+    flex-direction: column
+    gap: 12px
+    padding: 12px
+
+    .skeleton-row
+      display: flex
+      gap: 12px
+      padding: 4px 0
+
+      .skeleton-cell
+        height: 14px
+        border-radius: 4px
+        background: linear-gradient(90deg, #f0f0f0 25%, #e4e4e4 50%, #f0f0f0 75%)
+        background-size: 200% 100%
+        animation: shimmer 1.4s ease-in-out infinite
 
   .panel-body
     padding: 12px
@@ -218,6 +257,19 @@ $border-radius-sm: 12px
     &.table-scroll
       padding: 0
       overflow-x: auto
+
+    .no-observations
+      color: $text-muted
+      font-style: italic
+      font-size: 13px
+      text-align: center
+      padding: 46px 0
+
+@keyframes shimmer
+  0%
+    background-position: 200% 0
+  100%
+    background-position: -200% 0
 
 // 4. Лента Immich во всю ширину внизу страницы
 .immich-full-strip
