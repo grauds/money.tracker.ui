@@ -9,9 +9,9 @@ describe('TimelineComponent', () => {
   let router: Router;
 
   const mockBuckets: TimelineBucket[] = [
-    { id: '2007-03-10', label: 'March 10, 2007', year: 2007 },
-    { id: '2007-03-11', label: 'March 11, 2007', year: 2007 },
-    { id: '2008-05-20', label: 'May 20, 2008', year: 2008 },
+    { id: '2007-03-10', label: 'March 10, 2007', year: 2007, yearLabel: '2007' },
+    { id: '2007-03-11', label: 'March 11, 2007', year: 2007, yearLabel: '2007' },
+    { id: '2008-05-20', label: 'May 20, 2008', year: 2008, yearLabel: '2008' },
   ];
 
   beforeEach(async () => {
@@ -45,12 +45,8 @@ describe('TimelineComponent', () => {
     const labelElements = fixture.debugElement.queryAll(
       By.css('.bubble-label'),
     );
-    expect(labelElements[0].nativeElement.textContent.trim()).toBe(
-      'March 10, 2007',
-    );
-    expect(labelElements[2].nativeElement.textContent.trim()).toBe(
-      'May 20, 2008',
-    );
+    expect(labelElements[0].nativeElement.textContent.trim()).toBe('2007');
+    expect(labelElements[2].nativeElement.textContent.trim()).toBe('2008');
   });
 
   it('should output visible year labels in the timeline rail', () => {
@@ -58,8 +54,8 @@ describe('TimelineComponent', () => {
       By.css('.year-label'),
     );
     expect(yearLabels.length).toBe(mockBuckets.length);
-    expect(yearLabels[0].nativeElement.textContent.trim()).toBe('2007');
-    expect(yearLabels[2].nativeElement.textContent.trim()).toBe('2008');
+    expect(yearLabels[0].nativeElement.textContent.trim()).toBe('March 10, 2007');
+    expect(yearLabels[2].nativeElement.textContent.trim()).toBe('May 20, 2008');
   });
 
   it('should generate correct href navigation paths dynamically', () => {

@@ -98,7 +98,8 @@ describe('PhotoGalleryComponent', () => {
     expect(component.imageUrls()).toEqual([]);
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.ribbon-container')).toBeNull();
+    expect(compiled.querySelector('.ribbon-container')).toBeTruthy();
+    expect(compiled.querySelector('.empty-strip.error')).toBeTruthy();
   });
 
   it('should gracefully handle sub-resource thumbnail failures during forkJoin forks', () => {

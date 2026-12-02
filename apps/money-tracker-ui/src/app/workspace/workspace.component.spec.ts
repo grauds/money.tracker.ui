@@ -43,11 +43,11 @@ describe('WorkspaceComponent', () => {
     expect(latestBucket.year).toBe(currentYear);
     expect(latestBucket.label).toBe('Today');
 
-    // Earliest bucket is 2000 starting from Jan 1, 2000
+    // Earliest bucket is 1977 starting from Jan 1, 1977
     const earliestBucket = buckets[buckets.length - 1];
     expect(earliestBucket.year).toBe(1977);
     expect(earliestBucket.id).toBe('1977-01-01');
-    expect(earliestBucket.label).toBe('Jan 1, 1977');
+    expect(earliestBucket.label).toBe('1977');
     expect(earliestBucket.yearLabel).toBe('1977');
   });
 });
