@@ -14,6 +14,7 @@ describe('ImmichService', () => {
   let environmentServiceMock: jest.Mocked<EnvironmentService>;
 
   const mockBaseUrl = 'http://localhost:2283/api';
+  const mockApiKey = 'test-immich-api-key-123';
 
   const mockAsset: Partial<ImmichAsset> = {
     id: '7ce8bf0a-104f-452b-b5d5-ae16909ddf18',
@@ -24,7 +25,11 @@ describe('ImmichService', () => {
 
   beforeEach(() => {
     environmentServiceMock = {
-      getValue: jest.fn().mockReturnValue(mockBaseUrl),
+      getValue: jest.fn((key: string) => {
+        if (key === 'immichUrl') return mockBaseUrl;
+        if (key === 'immichApiKey') return mockApiKey;
+        return '';
+      }),
     } as unknown as jest.Mocked<EnvironmentService>;
 
     TestBed.configureTestingModule({
@@ -68,7 +73,7 @@ describe('ImmichService', () => {
       const req = httpMock.expectOne(`${mockBaseUrl}/search/random`);
       expect(req.request.method).toBe('POST');
       expect(req.request.headers.get('x-api-key')).toBe(
-        'kNTwUx5uYGpFXc9IofjEHoLpFIydom6KQz0ugaOHilI',
+        mockApiKey,
       );
       expect(req.request.body).toEqual({
         type: 'IMAGE',

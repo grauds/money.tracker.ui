@@ -7,6 +7,7 @@ export interface EnvironmentInterface {
   storageUrl: string;
   weatherUrl: string;
   immichUrl: string;
+  immichApiKey: string;
   wordpressUrl: string;
   wordpressAuthToken: string;
 }
