@@ -73,7 +73,7 @@ $floating-shadow: 4px 0 24px rgba(0, 0, 0, 0.15)
   font-weight: 600
   letter-spacing: 1px
   color: $muted-color
-  padding: 16px 16px 8px 16px
+  padding: 2px 16px
   white-space: nowrap
 
 // Align fonts neatly relative to the material icons
@@ -153,7 +153,15 @@ mat-icon
   text-transform: uppercase
   letter-spacing: 0.5px
 
-  .masthead-day
-    font-weight: 700
-    color: #1a1a1a
-    margin-right: 6px
+  .masthead-link
+    text-decoration: none
+    color: inherit
+    cursor: pointer
+
+    &:hover
+      opacity: 0.8
+
+    .masthead-day
+      font-weight: 700
+      color: #1a1a1a
+      margin-right: 6px

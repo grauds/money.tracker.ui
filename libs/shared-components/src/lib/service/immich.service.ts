@@ -10,7 +10,12 @@ export class ImmichService {
   private http = inject(HttpClient);
   private environmentService = inject(EnvironmentService);
 
-  private readonly API_KEY = 'kNTwUx5uYGpFXc9IofjEHoLpFIydom6KQz0ugaOHilI';
+  /**
+   * Get Immich API key from environment/localStorage
+   */
+  private getApiKey(): string {
+    return this.environmentService.getValue('immichApiKey', '');
+  }
 
   /**
    * Get random photos for a specified date
@@ -18,7 +23,7 @@ export class ImmichService {
    * @param qty total count of items to fetch
    */
   getRandomPhotos(date: string, qty = 10): Observable<ImmichAsset[]> {
-    const headers = new HttpHeaders({ 'x-api-key': this.API_KEY });
+    const headers = new HttpHeaders({ 'x-api-key': this.getApiKey() });
 
     const body: ImmichRandomSearchPayload = {
       type: 'IMAGE',
@@ -38,7 +43,7 @@ export class ImmichService {
    * @param assetId UUID of the targeted asset
    */
   getThumbnailUrl(assetId: string): Observable<string> {
-    const headers = new HttpHeaders({ 'x-api-key': this.API_KEY });
+    const headers = new HttpHeaders({ 'x-api-key': this.getApiKey() });
 
     return this.http
       .get(

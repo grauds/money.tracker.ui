@@ -25,6 +25,7 @@ import { WorkspaceComponent } from './app/workspace/workspace.component';
 import { AccountComponent } from './app/accounts/account/account.component';
 import { AccountGroupComponent } from './app/accounts/account-group/account-group.component';
 import { DayComponent } from './app/calendar/day/day.component';
+import { SettingsComponent } from './app/settings/settings.component';
 
 const routes: Routes = [
   {
@@ -125,6 +126,10 @@ const routes: Routes = [
         component: OrganizationGroupComponent,
       },
     ],
+  },
+  {
+    path: 'settings',
+    component: SettingsComponent,
   },
   { path: '**', component: PageNotFoundComponent },
 ];

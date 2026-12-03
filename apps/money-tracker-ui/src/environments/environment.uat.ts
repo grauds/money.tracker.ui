@@ -9,6 +9,7 @@ export const environment: EnvironmentInterface = {
   storageUrl: '/api/storage/mt',
   weatherUrl: '/weather-api',
   immichUrl: '/immich',
+  immichApiKey: '',
   wordpressUrl: '/wordpress',
   wordpressAuthToken: '',
 };
