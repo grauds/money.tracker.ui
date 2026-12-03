@@ -11,11 +11,17 @@ import { SharedComponentsModule } from '@clematis-shared/shared-components';
 import { IncomeMonthlyComponent } from './income-monthly.component';
 import { NgxEchartsModule } from "ngx-echarts";
 import { mockResizeObserver } from "../../../mocks/mock_resize_observer";
-import { fakeActivatedRoute, mockMoneyTypeService } from '../../../test-setup';
+import { fakeActivatedRoute, mockHateoasService, mockMoneyTypeService } from '../../../test-setup';
+import { HateoasResourceService } from '@lagoshny/ngx-hateoas-client';
+import { EnvironmentService } from '@clematis-shared/shared-components';
 
 describe('IncomeMonthlyComponent', () => {
   let component: IncomeMonthlyComponent;
   let fixture: ComponentFixture<IncomeMonthlyComponent>;
+
+  const mockIncomeItemsService = {
+    getIncomeInCurrency: jest.fn().mockReturnValue(of({ resources: [] })),
+  };
 
   beforeEach(async () => {
     global.ResizeObserver = mockResizeObserver;
@@ -31,10 +37,11 @@ describe('IncomeMonthlyComponent', () => {
       providers: [
         HttpClient,
         HttpHandler,
-        MoneyTypeService,
-        IncomeItemsService,
-        { provide: ActivatedRoute, useValue: fakeActivatedRoute },
+        { provide: HateoasResourceService, useValue: mockHateoasService },
+        { provide: EnvironmentService, useValue: { getBaseUrl: () => 'http://localhost' } },
+        { provide: IncomeItemsService, useValue: mockIncomeItemsService },
         { provide: MoneyTypeService, useValue: mockMoneyTypeService },
+        { provide: ActivatedRoute, useValue: fakeActivatedRoute },
       ],
     }).compileComponents();
 

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AccountComponent } from './account.component';
 import { ExpenseItemsService, IncomeItemsService, MoneyTypeService } from '@clematis-shared/shared-components';
 import { HateoasResourceService } from '@lagoshny/ngx-hateoas-client';
-import { fakeActivatedRoute, mockHateoasService } from '../../../test-setup';
+import { fakeActivatedRoute, mockHateoasService, mockMoneyTypeService } from '../../../test-setup';
 import { ActivatedRoute } from '@angular/router';
 
 describe('AccountComponent', () => {
@@ -15,7 +15,7 @@ describe('AccountComponent', () => {
       providers: [
         ExpenseItemsService,
         IncomeItemsService,
-        MoneyTypeService,
+        { provide: MoneyTypeService, useValue: mockMoneyTypeService },
         { provide: HateoasResourceService, useValue: mockHateoasService },
         { provide: ActivatedRoute, useValue: fakeActivatedRoute },
       ],

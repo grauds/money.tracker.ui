@@ -43,5 +43,15 @@ describe('StorageService', () => {
       const result = service.getURL('entities', '123', '   ');
       expect(result).not.toContain('extraPath');
     });
+
+    it('should return complete storage URL with all parts', () => {
+      const result = service.getURL('accounts', 'acc-456');
+      expect(result).toContain('accounts/acc-456');
+    });
+
+    it('should handle special characters in entity name', () => {
+      const result = service.getURL('user-profiles', 'user-123');
+      expect(result).toContain('user-profiles/user-123');
+    });
   });
 });
