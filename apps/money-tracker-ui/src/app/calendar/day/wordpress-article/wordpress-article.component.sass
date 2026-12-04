@@ -1,47 +1,18 @@
-$paper-bg: #faf8f5
-$card-bg: #ffffff
-$border-color: #ddd
-$border-radius-lg: 16px
-$border-radius-sm: 12px
 $text-ink: #1a1a1a
 $text-muted: #767680
 $font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
+$card-bg: #ffffff
+$border-color: #ddd
+$paper-bg: #faf8f5
 
 .chronicle-panel
   background: $card-bg
   border: 1px solid $border-color
-  border-radius: $border-radius-lg
+  border-radius: 16px
   font-family: $font-serif
   color: $text-ink
   margin-bottom: 0
   overflow: hidden
-
-.chronicle-topbar
-  display: flex
-  justify-content: space-between
-  align-items: center
-  padding: 8px 14px
-  background: $paper-bg
-  border-bottom: 1px solid $border-color
-
-  .topbar-left
-    display: flex
-    align-items: baseline
-    gap: 10px
-
-  .panel-title
-    font-family: Georgia, serif
-    font-size: 10px
-    font-weight: 900
-    letter-spacing: 1.5px
-    text-transform: uppercase
-    margin: 0
-    color: $text-ink
-
-  .panel-subtitle
-    font-size: 11px
-    font-style: italic
-    color: $text-muted
 
 .paper-alert
   padding: 8px 14px
@@ -49,252 +20,6 @@ $font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
   border-bottom: 1px solid #e5b8b8
   color: #9b1c1c
   font-size: 12px
-
-.paper-btn
-  font-family: $font-serif
-  font-size: 11px
-  font-weight: 600
-  letter-spacing: 0.3px
-  padding: 4px 11px
-  background: $card-bg
-  color: $text-ink
-  border: 1px solid $border-color
-  cursor: pointer
-  transition: background-color 0.15s ease, border-color 0.15s ease
-
-  &:hover:not(:disabled)
-    background: $paper-bg
-    border-color: #888
-
-  &.primary
-    background: $text-ink
-    color: #ffffff
-    border-color: $text-ink
-
-    &:hover:not(:disabled)
-      background: #333
-
-  &:disabled
-    opacity: 0.5
-    cursor: not-allowed
-
-// =====================================================================
-// TOOLBAR
-// =====================================================================
-.wysiwyg-sticky-bar
-  position: sticky
-  top: 0
-  z-index: 20
-  display: flex
-  flex-wrap: wrap
-  justify-content: space-between
-  align-items: center
-  gap: 8px
-  padding: 8px 14px
-  background: rgba(250, 248, 245, 0.96)
-  backdrop-filter: blur(4px)
-  border-bottom: 1px solid $border-color
-
-  .toolbar-group
-    display: flex
-    flex-wrap: wrap
-    align-items: center
-    gap: 4px
-
-  .tool-btn
-    font-family: $font-serif
-    font-size: 12px
-    padding: 3px 8px
-    background: $card-bg
-    border: 1px solid $border-color
-    color: $text-ink
-    cursor: pointer
-    display: inline-flex
-    align-items: center
-
-    &:hover
-      background: #eee
-      border-color: #999
-
-    &.danger
-      color: #9b1c1c
-      border-color: #e5b8b8
-      background: #fdf2f2
-
-  .toolbar-sep
-    width: 1px
-    height: 16px
-    background: $border-color
-    margin: 0 3px
-
-// =====================================================================
-// EDITION RECTANGLES
-// =====================================================================
-.editable-rect
-  border: 1px dashed rgba(26, 26, 26, 0.35)
-  background: rgba(250, 248, 245, 0.45)
-  transition: border-color 0.15s ease, background-color 0.15s ease
-
-  &:hover
-    border-color: rgba(26, 26, 26, 0.65)
-    background: rgba(250, 248, 245, 0.75)
-
-  &:focus, &:focus-within
-    outline: none
-    border-style: solid
-    border-color: $text-ink
-    background: rgba(255, 255, 255, 0.85)
-
-.cover-rect
-  position: relative
-  margin: 16px 24px 0
-  min-height: 54px
-  display: flex
-  align-items: center
-  justify-content: center
-  overflow: hidden
-
-  &.has-cover
-    max-height: 360px
-    padding: 0
-
-    .wp-responsive-banner
-      width: 100%
-      height: 100%
-      object-fit: cover
-      display: block
-
-  .cover-overlay-controls
-    position: relative
-    z-index: 2
-    display: flex
-    gap: 8px
-    padding: 10px
-
-  &.has-cover .cover-overlay-controls
-    position: absolute
-    bottom: 12px
-    right: 12px
-    padding: 0
-
-.article-title.editable-rect
-  padding: 6px 10px
-  min-height: 36px
-
-  &:empty:before
-    content: attr(data-placeholder)
-    color: #aaa
-    font-weight: 400
-    font-style: italic
-
-.tags-rect
-  padding: 6px 10px
-  margin-top: 8px
-
-.inline-tags-wrapper
-  display: flex
-  flex-wrap: wrap
-  align-items: center
-  gap: 6px
-  width: 100%
-
-.tag-remove
-  background: none
-  border: none
-  cursor: pointer
-  color: $text-muted
-  padding: 0 0 0 4px
-  font-size: 12px
-  line-height: 1
-
-  &:hover
-    color: $text-ink
-
-.inline-tag-adder
-  position: relative
-  display: inline-flex
-  align-items: center
-
-.transparent-tag-input
-  font-family: $font-serif
-  font-size: 11px
-  border: none
-  background: transparent
-  color: $text-ink
-  outline: none
-  width: 120px
-  padding: 2px 4px
-
-  &::placeholder
-    color: #999
-    font-style: italic
-
-.tag-dropdown
-  position: absolute
-  top: 100%
-  left: 0
-  z-index: 30
-  display: flex
-  flex-direction: column
-  min-width: 150px
-  max-height: 160px
-  overflow-y: auto
-  background: $card-bg
-  border: 1px solid $border-color
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08)
-
-  button
-    text-align: left
-    padding: 4px 8px
-    background: transparent
-    border: none
-    border-bottom: 1px solid #f0f0f0
-    font-family: $font-serif
-    font-size: 11px
-    cursor: pointer
-
-    &:hover
-      background: $paper-bg
-
-::ng-deep .wysiwyg-blocks-container
-  outline: none
-
-  &:empty:before
-    content: attr(data-placeholder)
-    color: #aaa
-    font-style: italic
-
-  > p,
-  > h3,
-  > h4,
-  > blockquote,
-  > ul,
-  > ol,
-  > figure
-    border: 1px dashed rgba(26, 26, 26, 0.28)
-    background: rgba(250, 248, 245, 0.35)
-    padding: 8px 12px
-    margin-bottom: 10px
-    transition: border-color 0.15s ease, background-color 0.15s ease
-
-    &:hover
-      border-color: rgba(26, 26, 26, 0.6)
-      background: rgba(250, 248, 245, 0.65)
-
-    &:focus-within
-      border-style: solid
-      border-color: $text-ink
-      background: rgba(255, 255, 255, 0.85)
-
-  figure,
-  img
-    cursor: pointer
-
-  figure.is-selected,
-  img.is-selected
-    outline: 2px solid $text-ink !important
-    outline-offset: 2px
-    background: rgba(250, 248, 245, 0.9)
 
 // =====================================================================
 // ARTICLE STYLES
@@ -327,13 +52,28 @@ $font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
     gap: 16px
 
   .article-title
-    font-family: $font-serif
-    font-size: 48px
-    font-weight: 700
+    font-family: Oswald, serif !important
+    font-size: 60px
     line-height: 1.25
     margin: 0 0 6px 0
-    color: $text-ink
+    color: #33363b
     flex: 1
+    padding: 0
+    border: none
+    background: transparent
+    font-weight: 400
+
+    &:empty:before
+      content: attr(data-placeholder)
+      color: #aaa
+      font-weight: 400
+      font-style: italic
+
+    &[contenteditable="true"]
+      outline: none
+
+    &[contenteditable="false"]
+      cursor: default
 
   .article-meta
     display: flex
@@ -359,6 +99,53 @@ $font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
     font-size: 10px
     color: $text-ink
 
+.article-meta-edit
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: 8px
+  font-size: 11px
+  color: $text-muted
+  font-style: italic
+  padding: 8px 24px 12px
+  border-bottom: 1px solid #eee
+
+  .meta-date
+    flex-shrink: 0
+
+.article-excerpt
+  padding: 16px 24px 12px
+  border-bottom: 1px solid #eee
+
+  span
+    font-style: italic
+    font-size: 16px
+    line-height: 1.6
+    color: $text-muted
+
+  .excerpt-textarea
+    width: 100%
+    min-height: 60px
+    font-family: $font-serif
+    font-size: 16px
+    font-style: italic
+    line-height: 1.6
+    color: $text-ink
+    background: transparent
+    border: 1px dashed rgba(26, 26, 26, 0.35)
+    padding: 8px 12px
+    resize: vertical
+    outline: none
+    transition: border-color 0.15s ease
+
+    &:focus
+      border-style: solid
+      border-color: $text-ink
+
+    &::placeholder
+      color: #aaa
+      font-style: italic
+
 .wp-body
   font-family: $font-serif
   font-size: 18px
@@ -375,14 +162,34 @@ $font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
     &:last-child
       margin-bottom: 0
 
-  blockquote
-    margin: 1.15rem 0
-    padding: 8px 16px
-    border-left: 3px solid $text-ink
-    background: $paper-bg
-    font-style: italic
+  h3, h4
+    margin: 0 0 6px 0
+    color: #33363b
+    font-weight: 400
 
-::ng-deep .wp-body .wp-block-image
+  h3
+    font-family: Oswald, serif !important
+    font-size: 40px
+    line-height: 1.25
+
+  ul, ol
+    margin-left: 30px
+    margin-top: 0
+    margin-bottom: 1.15rem
+
+  ul
+    list-style: disc
+
+  ol
+    list-style: decimal
+
+  blockquote
+    font-style: italic
+    border-left: 3px solid #ccc
+    padding: 10px 10px 10px 24px
+    margin: 10px 0
+
+.wp-body .wp-block-image
   margin: 1.5rem auto
   text-align: center
 
@@ -419,14 +226,11 @@ $font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
     font-style: italic
 
 // =====================================================================
-// COMPACT NARROW SCREEN LAYOUT (SINGLE COLUMN, MINIMAL HEIGHT)
+// COMPACT NARROW SCREEN LAYOUT
 // =====================================================================
 @media (max-width: 768px)
   .chronicle-panel
     border-radius: 8px
-
-  .chronicle-topbar
-    padding: 6px 10px
 
   .wp-featured-media
     max-height: 180px
@@ -448,7 +252,29 @@ $font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
     p
       margin-bottom: 0.6rem
 
-  ::ng-deep .wp-body .wp-block-image
+    ul, ol
+      margin-left: 30px
+      margin-top: 0
+      margin-bottom: 1.15rem
+
+    ul
+      list-style: disc
+
+    ol
+      list-style: decimal
+
+    h3
+      font-family: Oswald, serif !important
+      font-size: 40px
+      line-height: 1.25
+      margin: 0 0 6px 0
+      color: #33363b
+      padding: 0
+      border: none
+      background: transparent
+      font-weight: 400
+
+  .wp-body .wp-block-image
     margin: 0.75rem auto
 
     figcaption

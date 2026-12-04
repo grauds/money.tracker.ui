@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WordpressArticleComponent } from './wordpress-article.component';
 import { WordpressService } from '@clematis-shared/shared-components';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { WordPressArticle, WordPressTag } from '@clematis-shared/model';
 
 describe('WordpressArticleComponent', () => {
@@ -11,6 +11,8 @@ describe('WordpressArticleComponent', () => {
   const mockWordpressService = {
     getTags: jest.fn().mockReturnValue(of([])),
     createTag: jest.fn().mockReturnValue(of({})),
+    getCategories: jest.fn().mockReturnValue(of([])),
+    createCategory: jest.fn().mockReturnValue(of({})),
     uploadMedia: jest.fn().mockReturnValue(of({})),
     updateArticle: jest.fn().mockReturnValue(of({})),
     createArticle: jest.fn().mockReturnValue(of({})),
@@ -81,7 +83,6 @@ describe('WordpressArticleComponent', () => {
   });
 
   it('should set error message when tag loading fails', (done) => {
-    const { throwError } = require('rxjs');
     mockWordpressService.getTags.mockReturnValue(throwError(() => new Error('Tag load failed')));
     component.ngOnInit();
     setTimeout(() => {
@@ -119,6 +120,8 @@ describe('WordpressArticleComponent', () => {
     component.isEditing.set(true);
     component.isCreatingNew.set(true);
     component.editingArticleId.set(42);
+    component.editingTitle.set('Some title');
+    component.editingExcerpt.set('Some excerpt');
     component.errorMessage.set('Some error');
 
     component.cancelEdit();
@@ -126,6 +129,8 @@ describe('WordpressArticleComponent', () => {
     expect(component.isEditing()).toBe(false);
     expect(component.isCreatingNew()).toBe(false);
     expect(component.editingArticleId()).toBeNull();
+    expect(component.editingTitle()).toBe('');
+    expect(component.editingExcerpt()).toBe('');
     expect(component.errorMessage()).toBeNull();
   });
 
@@ -157,7 +162,7 @@ describe('WordpressArticleComponent', () => {
     component.featuredMediaId.set(123);
     component.featuredImagePreview.set('http://example.com/image.jpg');
 
-    component.removeFeaturedImage();
+    component.handleFeaturedImageRemoved();
 
     expect(component.featuredMediaId()).toBe(0);
     expect(component.featuredImagePreview()).toBeNull();

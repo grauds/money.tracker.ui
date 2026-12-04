@@ -7,6 +7,7 @@ import {
   WordPressArticlePayload,
   WordPressMedia,
   WordPressTag,
+  WordPressCategory,
 } from '@clematis-shared/model';
 
 @Injectable()
@@ -79,6 +80,29 @@ export class WordpressService {
       this.getUrl('/wp/v2/tags'),
       { name },
       { headers: this.getAuthHeaders() },
+    );
+  }
+
+  getCategories(): Observable<WordPressCategory[]> {
+    const params = new HttpParams().set('per_page', '100');
+    return this.http.get<WordPressCategory[]>(this.getUrl('/wp/v2/categories'), {
+      params,
+    });
+  }
+
+  createCategory(name: string): Observable<WordPressCategory> {
+    return this.http.post<WordPressCategory>(
+      this.getUrl('/wp/v2/categories'),
+      { name },
+      { headers: this.getAuthHeaders() },
+    );
+  }
+
+  deleteMedia(id: number): Observable<void> {
+    const params = new HttpParams().set('force', 'true');
+    return this.http.delete<void>(
+      this.getUrl(`/wp/v2/media/${id}`),
+      { headers: this.getAuthHeaders(), params },
     );
   }
 

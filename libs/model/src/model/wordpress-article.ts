@@ -4,6 +4,12 @@ export interface WordPressTag {
   slug: string;
 }
 
+export interface WordPressCategory {
+  id: number;
+  name: string;
+  slug: string;
+}
+
 export interface WordPressMedia {
   id: number;
   source_url: string;
@@ -13,9 +19,11 @@ export interface WordPressMedia {
 export interface WordPressArticlePayload {
   title: string;
   content: string;
+  excerpt?: string;
   date?: string;
   status: 'publish' | 'draft';
   tags?: number[];
+  categories?: number[];
   featured_media?: number;
 }
 
@@ -26,6 +34,7 @@ export interface WordPressArticle {
   featured_media?: number;
   featuredImageUrl?: string;
   tags?: number[];
+  categories?: number[];
   content: {
     rendered: string;
     safeRendered?: any;
@@ -48,6 +57,6 @@ export interface WordPressArticle {
         };
       };
     }>;
-    'wp:term'?: Array<Array<WordPressTag>>;
+    'wp:term'?: Array<Array<WordPressTag | WordPressCategory>>;
   };
 }

@@ -1,0 +1,43 @@
+@if (readOnly()) {
+  <!-- Read-only mode: show badges -->
+  <div class="wp-meta-selector">
+    <div class="meta-selector-label">Tags</div>
+    <div class="meta-selector-badges">
+      @for (tag of selectedTags(); track tag.id) {
+        <span class="meta-badge">#{{ tag.name }}</span>
+      }
+    </div>
+  </div>
+} @else {
+  <!-- Edit mode: input + dropdown + selected badges -->
+  <div class="wp-meta-selector">
+    <div class="meta-selector-label">Tags</div>
+    <div class="wp-meta-input-row">
+      <input
+        type="text"
+        class="meta-input"
+        placeholder="Choose tags..."
+        [value]="newTagInput()"
+        (input)="onNewTagInput($event)"
+        (keydown.enter)="$event.preventDefault(); onEnterKey()"
+      />
+      @if (filteredTags().length > 0 && newTagInput().trim()) {
+        <div class="meta-dropdown">
+          @for (tag of filteredTags(); track tag.id) {
+            <button type="button" (click)="toggleTag.emit(tag.id)">#{{ tag.name }}</button>
+          }
+        </div>
+      }
+    </div>
+    @if (selectedTags().length > 0) {
+      <div class="meta-selected-tags">
+        @for (tag of selectedTags(); track tag.id) {
+          <span class="meta-badge">
+            #{{ tag.name }}
+            <button type="button" class="badge-remove" (click)="toggleTag.emit(tag.id)">×</button>
+          </span>
+        }
+      </div>
+    }
+  </div>
+}

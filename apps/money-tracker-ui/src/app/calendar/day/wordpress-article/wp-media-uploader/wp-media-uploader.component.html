@@ -1,0 +1,24 @@
+<div
+  class="editable-rect cover-rect"
+  [class.has-cover]="!!featuredImagePreview"
+  tabindex="0"
+  (paste)="onFeaturedImagePaste($event)"
+>
+  @if (featuredImagePreview) {
+    <img [src]="featuredImagePreview" alt="Cover" class="wp-responsive-banner" />
+  }
+  <div class="cover-overlay-controls">
+    <label class="paper-btn">
+      {{ featuredImagePreview ? 'Заменить обложку' : '+ Добавить обложку' }}
+      <input
+        type="file"
+        accept="image/*"
+        hidden
+        (change)="onFeaturedImageSelected($event)"
+      />
+    </label>
+    @if (featuredImagePreview) {
+      <button type="button" class="paper-btn" (click)="removeFeaturedImage()">Убрать</button>
+    }
+  </div>
+</div>

@@ -1,0 +1,43 @@
+@if (readOnly()) {
+  <!-- Read-only mode: show badges -->
+  <div class="wp-meta-selector">
+    <div class="meta-selector-label">Categories</div>
+    <div class="meta-selector-badges">
+      @for (cat of selectedCategories(); track cat.id) {
+        <span class="meta-badge">{{ cat.name }}</span>
+      }
+    </div>
+  </div>
+} @else {
+  <!-- Edit mode: input + dropdown + selected badges -->
+  <div class="wp-meta-selector">
+    <div class="meta-selector-label">Categories</div>
+    <div class="wp-meta-input-row">
+      <input
+        type="text"
+        class="meta-input"
+        placeholder="Choose categories..."
+        [value]="_newCategoryInput()"
+        (input)="onNewCategoryInput($event)"
+        (keydown.enter)="$event.preventDefault(); onEnterKey()"
+      />
+      @if (filteredCategories().length > 0 && _newCategoryInput().trim()) {
+        <div class="meta-dropdown">
+          @for (cat of filteredCategories(); track cat.id) {
+            <button type="button" (click)="toggleCategory.emit(cat.id)">{{ cat.name }}</button>
+          }
+        </div>
+      }
+    </div>
+    @if (selectedCategories().length > 0) {
+      <div class="meta-selected-tags">
+        @for (cat of selectedCategories(); track cat.id) {
+          <span class="meta-badge">
+            {{ cat.name }}
+            <button type="button" class="badge-remove" (click)="toggleCategory.emit(cat.id)">×</button>
+          </span>
+        }
+      </div>
+    }
+  </div>
+}

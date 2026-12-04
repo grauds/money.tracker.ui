@@ -1,0 +1,75 @@
+::ng-deep .wysiwyg-blocks-container
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif
+  font-size: 18px
+  line-height: 1.45
+  outline: none
+  padding: 20px 24px
+  min-height: 220px
+
+  &:empty:before
+    content: attr(data-placeholder)
+    color: #aaa
+    font-style: italic
+
+  > p,
+  > blockquote,
+  > figure
+    border: 1px dashed rgba(26, 26, 26, 0.28)
+    background: rgba(250, 248, 245, 0.35)
+    padding: 8px 12px
+    margin: 10px
+    transition: border-color 0.15s ease, background-color 0.15s ease
+
+    &:hover
+      border-color: rgba(26, 26, 26, 0.6)
+      background: rgba(250, 248, 245, 0.65)
+
+    &:focus-within
+      border-style: solid
+      border-color: #1a1a1a
+      background: rgba(255, 255, 255, 0.85)
+
+  p
+    margin-top: 0
+    margin-bottom: 1.15rem
+    text-align: justify
+
+    &:last-child
+      margin-bottom: 0
+
+  h3, h4
+    margin: 0 0 6px 0
+    color: #33363b
+    font-weight: 400
+
+  h3
+    font-family: Oswald, serif !important
+    font-size: 40px
+    line-height: 1.25
+
+  ul, ol
+    margin-left: 30px
+    margin-top: 0
+    margin-bottom: 1.15rem
+
+  ul
+    list-style: disc
+
+  ol
+    list-style: decimal
+
+  blockquote
+    font-style: italic
+    border-left: 3px solid #ccc
+    padding: 10px 10px 10px 24px
+    margin: 10px 0
+
+  figure,
+  img
+    cursor: pointer
+
+  figure.is-selected,
+  img.is-selected
+    outline: 2px solid #1a1a1a !important
+    outline-offset: 2px
+    background: rgba(250, 248, 245, 0.9)

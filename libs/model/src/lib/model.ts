@@ -29,6 +29,7 @@ export type {
   WordPressArticlePayload,
   WordPressMedia,
   WordPressTag,
+  WordPressCategory,
 } from '../model/wordpress-article';
 
 export type { MoneyExchangeReport } from '../dto/money-exchange-report';

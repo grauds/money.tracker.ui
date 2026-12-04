@@ -1,0 +1,57 @@
+<div class="wysiwyg-sticky-bar">
+  <div class="toolbar-group">
+    <button type="button" class="tool-btn" (click)="execFormat('bold')" title="Жирный">
+      <strong>B</strong>
+    </button>
+    <button type="button" class="tool-btn" (click)="execFormat('italic')" title="Курсив">
+      <em>I</em>
+    </button>
+    <button type="button" class="tool-btn" (click)="execFormat('underline')" title="Подчёркнутый">
+      <u>U</u>
+    </button>
+    <span class="toolbar-sep"></span>
+    <button type="button" class="tool-btn" (click)="execFormat('formatBlock', 'H3')" title="Подзаголовок">
+      H3
+    </button>
+    <button type="button" class="tool-btn" (click)="execFormat('formatBlock', 'P')" title="Параграф">
+      ¶
+    </button>
+    <button type="button" class="tool-btn" (click)="execFormat('formatBlock', 'BLOCKQUOTE')" title="Цитата">
+      "Quote"
+    </button>
+    <button type="button" class="tool-btn" (click)="execFormat('insertUnorderedList')" title="Список">
+      • List
+    </button>
+    <span class="toolbar-sep"></span>
+    <label class="tool-btn upload-tool" title="Вставить изображение в текст">
+      {{ isUploading ? 'Загрузка...' : '+ Фото в текст' }}
+      <input
+        type="file"
+        accept="image/*"
+        hidden
+        [disabled]="isUploading"
+        (change)="inlineImageSelected.emit($event)"
+      />
+    </label>
+
+    @if (selectedMedia) {
+      <button type="button" class="tool-btn danger" (click)="removeSelectedMedia.emit()">
+        Удалить выбранное фото
+      </button>
+    }
+  </div>
+
+  <div class="toolbar-group">
+    <button type="button" class="paper-btn" (click)="cancel.emit()" [disabled]="isSaving">
+      Отмена
+    </button>
+    <button
+      type="button"
+      class="paper-btn primary"
+      (click)="save.emit()"
+      [disabled]="isSaving || isUploading"
+    >
+      {{ isSaving ? 'Сохранение...' : 'Сохранить' }}
+    </button>
+  </div>
+</div>

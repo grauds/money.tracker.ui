@@ -1,0 +1,81 @@
+$card-bg: #ffffff
+$border-color: #ddd
+$text-ink: #1a1a1a
+$paper-bg: #faf8f5
+
+// =====================================================================
+// TOOLBAR
+// =====================================================================
+.wysiwyg-sticky-bar
+  position: sticky
+  top: 0
+  z-index: 20
+  display: flex
+  flex-wrap: wrap
+  justify-content: space-between
+  align-items: center
+  gap: 8px
+  padding: 8px 14px
+  background: rgba(250, 248, 245, 0.96)
+  backdrop-filter: blur(4px)
+  border-bottom: 1px solid $border-color
+
+  .toolbar-group
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 4px
+
+  .tool-btn
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
+    font-size: 12px
+    padding: 3px 8px
+    background: $card-bg
+    border: 1px solid $border-color
+    color: $text-ink
+    cursor: pointer
+    display: inline-flex
+    align-items: center
+
+    &:hover
+      background: #eee
+      border-color: #999
+
+    &.danger
+      color: #9b1c1c
+      border-color: #e5b8b8
+      background: #fdf2f2
+
+  .toolbar-sep
+    width: 1px
+    height: 16px
+    background: $border-color
+    margin: 0 3px
+
+.paper-btn
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
+  font-size: 11px
+  font-weight: 600
+  letter-spacing: 0.3px
+  padding: 4px 11px
+  background: $card-bg
+  color: $text-ink
+  border: 1px solid $border-color
+  cursor: pointer
+  transition: background-color 0.15s ease, border-color 0.15s ease
+
+  &:hover:not(:disabled)
+    background: $paper-bg
+    border-color: #888
+
+  &.primary
+    background: $text-ink
+    color: #ffffff
+    border-color: $text-ink
+
+    &:hover:not(:disabled)
+      background: #333
+
+  &:disabled
+    opacity: 0.5
+    cursor: not-allowed
