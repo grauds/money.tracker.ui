@@ -6,7 +6,6 @@ import {
   OnInit,
   OnChanges,
   SimpleChanges,
-  ElementRef,
   ChangeDetectionStrategy,
   signal,
   computed,
@@ -35,36 +34,6 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   @Input() date: string | undefined;
   @Output() articleSaved = new EventEmitter<void>();
 
-  private getActiveTitleArea(): HTMLElement | undefined {
-    if (this.isCreatingNew()) {
-      return document.querySelector(
-        '.is-editing-mode .article-title.editable-rect',
-      ) as HTMLElement;
-    }
-    const articleId = this.editingArticleId();
-    if (articleId !== null) {
-      return document.querySelector(
-        `.article-title.editable-rect[data-article-id="${articleId}"]`,
-      ) as HTMLElement;
-    }
-    return undefined;
-  }
-
-  private getActiveEditorArea(): HTMLElement | undefined {
-    if (this.isCreatingNew()) {
-      return document.querySelector(
-        '.is-editing-mode .wp-body.wysiwyg-blocks-container',
-      ) as HTMLElement;
-    }
-    const articleId = this.editingArticleId();
-    if (articleId !== null) {
-      return document.querySelector(
-        `.wp-body.wysiwyg-blocks-container[data-article-id="${articleId}"]`,
-      ) as HTMLElement;
-    }
-    return undefined;
-  }
-
   readonly editor = new WysiwygEditor();
 
   // Internal managed state — owns the articles list
@@ -73,6 +42,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   isEditing = signal(false);
   isCreatingNew = signal(false);
   editingArticleId = signal<number | null>(null);
+  editingTitle = signal<string>('');
 
   isSaving = signal(false);
   isUploading = signal(false);
@@ -139,17 +109,21 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     this.selectedTagIds.set([]);
     this.featuredMediaId.set(undefined);
     this.featuredImagePreview.set(null);
+    this.editingTitle.set('');
     this.isEditing.set(true);
 
-    // Wait for Angular to render the editing UI before accessing DOM
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        const titleEl = this.getActiveTitleArea();
+        const titleEl = document.querySelector(
+          '.is-editing-mode .article-title.editable-rect',
+        ) as HTMLElement;
         if (titleEl) {
-          titleEl.innerText = '';
           titleEl.focus();
         }
-        this.editor.attach(this.getActiveEditorArea(), '<p><br></p>');
+        const editorEl = document.querySelector(
+          '.is-editing-mode .wp-body.wysiwyg-blocks-container',
+        ) as HTMLElement;
+        this.editor.attach(editorEl ?? undefined, '<p><br></p>');
       });
     });
   }
@@ -159,6 +133,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     this.isCreatingNew.set(false);
     this.editingArticleId.set(article.id);
     this.selectedTagIds.set(article.tags || []);
+    this.editingTitle.set(this.decodeHtml(article.title.rendered));
 
     const firstMedia = article._embedded?.['wp:featuredmedia']?.find(
       () => true,
@@ -167,15 +142,13 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     this.featuredImagePreview.set(article.featuredImageUrl || null);
     this.isEditing.set(true);
 
-    // Wait for Angular to render the editing UI before accessing DOM
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        const titleEl = this.getActiveTitleArea();
-        if (titleEl) {
-          titleEl.innerText = this.decodeHtml(article.title.rendered);
-        }
+        const editorEl = document.querySelector(
+          '.is-editing-mode .wp-body.wysiwyg-blocks-container',
+        ) as HTMLElement;
         this.editor.attach(
-          this.getActiveEditorArea(),
+          editorEl ?? undefined,
           article.content.rendered || '<p><br></p>',
         );
       });
@@ -187,7 +160,12 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     this.isEditing.set(false);
     this.isCreatingNew.set(false);
     this.editingArticleId.set(null);
+    this.editingTitle.set('');
     this.errorMessage.set(null);
+  }
+
+  onTitleInput(article: WordPressArticle, event: Event): void {
+    // Title is bound directly to DOM — no extra state needed
   }
 
   toggleTag(tagId: number): void {
@@ -317,12 +295,15 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   }
 
   saveArticle(): void {
-    const rawTitle = this.getActiveTitleArea()?.innerText.trim() || '';
+    const titleEl = document.querySelector(
+      '.is-editing-mode .article-title.editable-rect',
+    ) as HTMLElement;
+    const rawTitle = titleEl?.innerText.trim() || this.editingTitle().trim() || '';
     const htmlContent = this.editor.getCleanHtml();
 
     if (!rawTitle) {
       this.errorMessage.set('Please enter a title for your entry.');
-      this.getActiveTitleArea()?.focus();
+      titleEl?.focus();
       return;
     }
 

@@ -180,6 +180,12 @@ $font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
 .article-title.editable-rect
   padding: 6px 10px
   min-height: 36px
+  transition: border-color 0.15s ease, background-color 0.15s ease
+
+  &[contenteditable="false"]
+    border: none
+    background: transparent
+    cursor: default
 
   &:empty:before
     content: attr(data-placeholder)
