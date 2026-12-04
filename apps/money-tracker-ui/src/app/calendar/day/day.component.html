@@ -129,6 +129,12 @@
 <div class="page">
   <div class="dashboard-bg" [style.background-image]="loadedBackgroundImage"></div>
 
+  <!-- Календарь на всю ширину сверху -->
+  <div class="calendar-row">
+    <app-calendar-day [date]="date"></app-calendar-day>
+  </div>
+
+  <!-- Полоска навигации под календарём -->
   <div class="header-row-container">
 
     <!-- Left Side: Breadcrumbs -->
@@ -150,10 +156,6 @@
   </div>
 
   <div class="day-dashboard">
-    <!-- 2. Верхняя панель: навигация слева, календарь в верхнем правом углу -->
-    <div class="header-calendar-corner">
-      <app-calendar-day [date]="date"></app-calendar-day>
-    </div>
 
     <!-- Основной полупрозрачный контейнер в стиле Dashboard -->
     <main class="dashboard-card">
@@ -397,3 +399,4 @@
   </div>
 </div>
 }
+

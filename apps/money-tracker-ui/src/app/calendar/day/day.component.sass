@@ -19,6 +19,8 @@ $border-radius-sm: 12px
   flex-direction: column
   gap: 16px
   box-sizing: border-box
+  position: relative
+  z-index: 1
 
   h2
     margin: 0
@@ -89,8 +91,20 @@ $border-radius-sm: 12px
   gap: 8px
 
 .header-calendar-corner
-  margin-left: auto
+  position: absolute
+  top: 0
+  right: 0
+  z-index: 5
   flex-shrink: 0
+
+.calendar-row
+  display: flex
+  justify-content: right
+  width: 100%
+  padding: 8px 0
+  box-sizing: border-box
+  position: relative
+  z-index: 11
 
 .day-navigation-container
   display: flex
@@ -115,7 +129,6 @@ $border-radius-sm: 12px
 
 // Главная полупрозрачная карточка контента
 .dashboard-card
-  margin-top: 16px
   padding: 16px
   background: $card-glass-bg
   backdrop-filter: blur(6px)
@@ -205,9 +218,6 @@ $border-radius-sm: 12px
       align-items: center
       justify-content: space-between
       width: 100%
-
-      &:hover
-        background: darken($paper-bg, 3%)
 
       .toggle-icon
         display: inline-block
