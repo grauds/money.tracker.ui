@@ -83,7 +83,7 @@
 
       <header class="article-header">
         <h2
-          #titleArea
+          #titleAreaCreate
           class="article-title editable-rect"
           contenteditable="true"
           data-placeholder="Заголовок записи..."
@@ -120,7 +120,7 @@
       </header>
 
       <div
-        #editorArea
+        #editorAreaCreate
         class="wp-body wysiwyg-blocks-container"
         contenteditable="true"
         (mousedown)="editor.handleMouseDown($event)"
@@ -166,6 +166,7 @@
               class="article-title editable-rect"
               contenteditable="true"
               data-placeholder="Заголовок записи..."
+              [attr.data-article-id]="article.id"
             ></h2>
 
             <div class="article-meta editable-rect tags-rect">
@@ -230,6 +231,7 @@
             (keydown)="editor.handleKeyDown($event)"
             (paste)="onEditorPaste($event)"
             data-placeholder="Write today's diary entry..."
+            [attr.data-article-id]="article.id"
           ></div>
         } @else {
           <div class="wp-body" [innerHTML]="article.content.safeRendered"></div>

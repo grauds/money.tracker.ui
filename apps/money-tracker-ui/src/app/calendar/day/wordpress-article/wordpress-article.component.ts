@@ -6,7 +6,6 @@ import {
   OnInit,
   OnChanges,
   SimpleChanges,
-  ViewChild,
   ElementRef,
   ChangeDetectionStrategy,
   signal,
@@ -36,8 +35,35 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   @Input() date: string | undefined;
   @Output() articleSaved = new EventEmitter<void>();
 
-  @ViewChild('titleArea') titleArea?: ElementRef<HTMLHeadingElement>;
-  @ViewChild('editorArea') editorArea?: ElementRef<HTMLDivElement>;
+  private getActiveTitleArea(): HTMLElement | undefined {
+    if (this.isCreatingNew()) {
+      return document.querySelector(
+        '.is-editing-mode .article-title.editable-rect',
+      ) as HTMLElement;
+    }
+    const articleId = this.editingArticleId();
+    if (articleId !== null) {
+      return document.querySelector(
+        `.article-title.editable-rect[data-article-id="${articleId}"]`,
+      ) as HTMLElement;
+    }
+    return undefined;
+  }
+
+  private getActiveEditorArea(): HTMLElement | undefined {
+    if (this.isCreatingNew()) {
+      return document.querySelector(
+        '.is-editing-mode .wp-body.wysiwyg-blocks-container',
+      ) as HTMLElement;
+    }
+    const articleId = this.editingArticleId();
+    if (articleId !== null) {
+      return document.querySelector(
+        `.wp-body.wysiwyg-blocks-container[data-article-id="${articleId}"]`,
+      ) as HTMLElement;
+    }
+    return undefined;
+  }
 
   readonly editor = new WysiwygEditor();
 
@@ -115,12 +141,16 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     this.featuredImagePreview.set(null);
     this.isEditing.set(true);
 
-    setTimeout(() => {
-      if (this.titleArea) {
-        this.titleArea.nativeElement.innerText = '';
-        this.titleArea.nativeElement.focus();
-      }
-      this.editor.attach(this.editorArea?.nativeElement, '<p><br></p>');
+    // Wait for Angular to render the editing UI before accessing DOM
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const titleEl = this.getActiveTitleArea();
+        if (titleEl) {
+          titleEl.innerText = '';
+          titleEl.focus();
+        }
+        this.editor.attach(this.getActiveEditorArea(), '<p><br></p>');
+      });
     });
   }
 
@@ -137,16 +167,18 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     this.featuredImagePreview.set(article.featuredImageUrl || null);
     this.isEditing.set(true);
 
-    setTimeout(() => {
-      if (this.titleArea) {
-        this.titleArea.nativeElement.innerText = this.decodeHtml(
-          article.title.rendered,
+    // Wait for Angular to render the editing UI before accessing DOM
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const titleEl = this.getActiveTitleArea();
+        if (titleEl) {
+          titleEl.innerText = this.decodeHtml(article.title.rendered);
+        }
+        this.editor.attach(
+          this.getActiveEditorArea(),
+          article.content.rendered || '<p><br></p>',
         );
-      }
-      this.editor.attach(
-        this.editorArea?.nativeElement,
-        article.content.rendered || '<p><br></p>',
-      );
+      });
     });
   }
 
@@ -285,12 +317,12 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   }
 
   saveArticle(): void {
-    const rawTitle = this.titleArea?.nativeElement.innerText.trim() || '';
+    const rawTitle = this.getActiveTitleArea()?.innerText.trim() || '';
     const htmlContent = this.editor.getCleanHtml();
 
     if (!rawTitle) {
       this.errorMessage.set('Please enter a title for your entry.');
-      this.titleArea?.nativeElement.focus();
+      this.getActiveTitleArea()?.focus();
       return;
     }
 
