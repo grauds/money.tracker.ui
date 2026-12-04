@@ -49,16 +49,6 @@
           (createCategory)="addOrCreateCategory()"
           (newCategoryInputChange)="newCategoryInput.set($event)"
         />
-
-        <app-wp-category-selector
-          [availableCategories]="availableCategories()"
-          [selectedCategoryIds]="selectedCategoryIds()"
-          [newCategoryInput]="newCategoryInput()"
-          [readOnly]="false"
-          (toggleCategory)="toggleCategory($event)"
-          (createCategory)="addOrCreateCategory()"
-          (newCategoryInputChange)="newCategoryInput.set($event)"
-        />
       </header>
 
       <!-- Excerpt -->
@@ -75,12 +65,15 @@
         [initialHtml]="''"
         [isEditing]="isEditing()"
         (inlineImagePasted)="handleInlineImagePasted($event)"
+        (format)="handleFormat($event)"
+        (removeSelectedMedia)="handleRemoveSelectedMedia()"
       />
 
       <app-wp-toolbar
         [isSaving]="isSaving()"
         [isUploading]="isUploading()"
         [selectedMedia]="null"
+        (format)="handleFormat($event)"
         (save)="handleSave()"
         (cancel)="handleCancel()"
         (removeSelectedMedia)="handleRemoveSelectedMedia()"
@@ -118,7 +111,7 @@
           <!-- Title -->
           <div class="article-title-row">
             <h2
-              class="article-title editable-rect"
+              class="article-title"
               [attr.contenteditable]="isArticleBeingEdited(article.id) ? 'true' : 'false'"
               [attr.data-placeholder]="isArticleBeingEdited(article.id) ? 'Заголовок записи...' : null"
             >
@@ -194,6 +187,7 @@
             [initialHtml]="article.content.rendered"
             [isEditing]="true"
             (inlineImagePasted)="handleInlineImagePasted($event)"
+            (format)="handleFormat($event)"
             (removeSelectedMedia)="handleRemoveSelectedMedia()"
           />
 
@@ -201,6 +195,7 @@
             [isSaving]="isSaving()"
             [isUploading]="isUploading()"
             [selectedMedia]="null"
+            (format)="handleFormat($event)"
             (save)="handleSave()"
             (cancel)="handleCancel()"
             (removeSelectedMedia)="handleRemoveSelectedMedia()"

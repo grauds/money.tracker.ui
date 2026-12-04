@@ -23,7 +23,7 @@ import { WordpressService } from '@clematis-shared/shared-components';
 import { DomSanitizer } from '@angular/platform-browser';
 
 // Sub-components
-import { WpToolbarComponent } from './wp-toolbar/wp-toolbar.component';
+import { ToolbarFormatEvent, WpToolbarComponent } from './wp-toolbar/wp-toolbar.component';
 import { WpWysiwygEditorComponent } from './wp-wysiwyg-editor/wp-wysiwyg-editor.component';
 import { WpTagSelectorComponent } from './wp-tag-selector/wp-tag-selector.component';
 import { WpCategorySelectorComponent } from './wp-category-selector/wp-category-selector.component';
@@ -261,6 +261,10 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   }
 
   // ---- Toolbar events ----
+
+  handleFormat(event: ToolbarFormatEvent): void {
+    this.wysiwygEditorComp?.editor.execFormat(event.command, event.value);
+  }
 
   handleSave(): void {
     this.saveArticle();
