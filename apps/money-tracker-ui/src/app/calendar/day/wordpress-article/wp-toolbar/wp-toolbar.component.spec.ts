@@ -21,38 +21,38 @@ describe('WpToolbarComponent', () => {
   });
 
   it('should emit format event on execFormat', () => {
-    const formatSpy = spyOn(component.format, 'emit');
+    const formatSpy = jest.spyOn(component.format, 'emit');
     component.execFormat('bold');
     expect(formatSpy).toHaveBeenCalledWith({ command: 'bold' });
   });
 
   it('should emit format event with value', () => {
-    const formatSpy = spyOn(component.format, 'emit');
+    const formatSpy = jest.spyOn(component.format, 'emit');
     component.execFormat('formatBlock', 'H3');
     expect(formatSpy).toHaveBeenCalledWith({ command: 'formatBlock', value: 'H3' });
   });
 
   it('should emit cancel event', () => {
-    const cancelSpy = spyOn(component.cancel, 'emit');
+    const cancelSpy = jest.spyOn(component.cancel, 'emit');
     component.cancel.emit();
     expect(cancelSpy).toHaveBeenCalled();
   });
 
   it('should emit save event', () => {
-    const saveSpy = spyOn(component.save, 'emit');
+    const saveSpy = jest.spyOn(component.save, 'emit');
     component.save.emit();
     expect(saveSpy).toHaveBeenCalled();
   });
 
   it('should show remove button when selectedMedia is set', () => {
-    component.selectedMedia = {} as HTMLElement;
+    fixture.componentRef.setInput('selectedMedia', {} as HTMLElement);
     fixture.detectChanges();
     const btn = fixture.nativeElement.querySelector('.tool-btn.danger');
     expect(btn).toBeTruthy();
   });
 
   it('should hide remove button when selectedMedia is null', () => {
-    component.selectedMedia = null;
+    fixture.componentRef.setInput('selectedMedia', null);
     fixture.detectChanges();
     const btn = fixture.nativeElement.querySelector('.tool-btn.danger');
     expect(btn).toBeFalsy();

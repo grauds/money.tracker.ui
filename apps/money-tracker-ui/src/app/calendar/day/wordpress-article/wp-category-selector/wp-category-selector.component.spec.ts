@@ -1,6 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WpCategorySelectorComponent } from './wp-category-selector.component';
-import { WordPressCategory } from '@clematis-shared/model';
+import { CategoryItem } from './wp-category-selector.component';
+
+const mockCategories: CategoryItem[] = [
+  { id: 1, name: 'Category One' },
+  { id: 2, name: 'Category Two' },
+];
 
 describe('WpCategorySelectorComponent', () => {
   let component: WpCategorySelectorComponent;
@@ -21,22 +26,16 @@ describe('WpCategorySelectorComponent', () => {
   });
 
   it('should filter categories by query', () => {
-    component.availableCategories = [
-      { id: 1, name: 'Category One', slug: 'category-one' },
-      { id: 2, name: 'Category Two', slug: 'category-two' },
-    ];
-    component.newCategoryInputSignal.set('one');
+    fixture.componentRef.setInput('availableCategories', mockCategories as unknown as CategoryItem[]);
+    component._newCategoryInput.set('one');
     fixture.detectChanges();
     expect(component.filteredCategories().length).toBe(1);
     expect(component.filteredCategories()[0].name).toBe('Category One');
   });
 
   it('should exclude selected categories from filtered', () => {
-    component.availableCategories = [
-      { id: 1, name: 'Category One', slug: 'category-one' },
-      { id: 2, name: 'Category Two', slug: 'category-two' },
-    ];
-    component.selectedCategoryIds = [1];
+    fixture.componentRef.setInput('availableCategories', mockCategories as unknown as CategoryItem[]);
+    fixture.componentRef.setInput('selectedCategoryIds', [1]);
     fixture.detectChanges();
     expect(component.filteredCategories().length).toBe(1);
     expect(component.filteredCategories()[0].id).toBe(2);

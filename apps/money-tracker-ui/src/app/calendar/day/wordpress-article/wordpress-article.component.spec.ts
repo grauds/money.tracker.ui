@@ -162,7 +162,7 @@ describe('WordpressArticleComponent', () => {
     component.featuredMediaId.set(123);
     component.featuredImagePreview.set('http://example.com/image.jpg');
 
-    component.removeFeaturedImage();
+    component.handleFeaturedImageRemoved();
 
     expect(component.featuredMediaId()).toBe(0);
     expect(component.featuredImagePreview()).toBeNull();

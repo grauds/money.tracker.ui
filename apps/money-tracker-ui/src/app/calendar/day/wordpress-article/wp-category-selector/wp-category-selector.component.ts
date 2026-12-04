@@ -23,7 +23,7 @@ export class WpCategorySelectorComponent {
   readonly createCategory = output<string>();
   readonly newCategoryInputChange = output<string>();
 
-  protected readonly _newCategoryInput = signal('');
+  readonly _newCategoryInput = signal('');
 
   filteredCategories = computed(() => {
     const query = this._newCategoryInput().trim().toLowerCase();
