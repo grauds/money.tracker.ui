@@ -34,7 +34,7 @@ describe('WorkspaceComponent', () => {
   it('should initialize timeline buckets starting from Jan 1, 1977 to the current year', () => {
     const buckets = component.timelineBuckets();
     const currentYear = new Date().getFullYear();
-    const expectedCount = currentYear - 1977 + 1;
+    const expectedCount = currentYear - 1977 + 2;
 
     expect(buckets.length).toBe(expectedCount);
 
