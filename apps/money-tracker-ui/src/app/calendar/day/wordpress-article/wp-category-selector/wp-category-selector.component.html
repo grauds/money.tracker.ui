@@ -1,7 +1,7 @@
 @if (readOnly()) {
   <!-- Read-only mode: show badges -->
   <div class="wp-meta-selector">
-    <div class="meta-selector-label">Категории</div>
+    <div class="meta-selector-label">Categories</div>
     <div class="meta-selector-badges">
       @for (cat of selectedCategories(); track cat.id) {
         <span class="meta-badge">{{ cat.name }}</span>
@@ -11,12 +11,12 @@
 } @else {
   <!-- Edit mode: input + dropdown + selected badges -->
   <div class="wp-meta-selector">
-    <div class="meta-selector-label">Категории</div>
+    <div class="meta-selector-label">Categories</div>
     <div class="wp-meta-input-row">
       <input
         type="text"
         class="meta-input"
-        placeholder="Выберите категории..."
+        placeholder="Choose categories..."
         [value]="_newCategoryInput()"
         (input)="onNewCategoryInput($event)"
         (keydown.enter)="$event.preventDefault(); onEnterKey()"

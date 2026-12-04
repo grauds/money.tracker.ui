@@ -2,6 +2,9 @@
 @use "tailwindcss/preflight"
 @tailwind utilities
 
+// =====================================================================
+// Angular theme overrides
+// =====================================================================
 .mat-menu-panel
   max-width: unset !important
 
@@ -97,7 +100,7 @@
       background: #f0ede8
 
 // =====================================================================
-// АДАПТИВ ДЛЯ УЗКИХ КОЛОНОК (например, Subgroups шириной ~300-380px)
+// Compact layout ~300-380px
 // =====================================================================
 @container (max-width: 420px)
   .mat-mdc-paginator
@@ -188,3 +191,114 @@
 
       .mat-pseudo-checkbox
         display: none !important
+
+// =====================================================================
+// WordPress article content styles (applies to innerHTML)
+// =====================================================================
+.wp-body
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
+  font-size: 18px
+  line-height: 1.65
+  color: #1a1a1a
+  padding: 20px 24px
+  min-height: 220px
+
+  p
+    margin-top: 0
+    margin-bottom: 1.15rem
+    text-align: justify
+
+    &:last-child
+      margin-bottom: 0
+
+  h3, h4
+    margin: 0 0 20px 0
+    color: #33363b
+    font-weight: 400
+
+  h3
+    font-family: Oswald, serif !important
+    font-size: 40px
+    line-height: 1.25
+
+  ul, ol
+    margin-left: 30px
+    margin-top: 0
+    margin-bottom: 1.15rem
+
+  ul
+    list-style: disc
+
+  ol
+    list-style: decimal
+
+  blockquote
+    font-style: italic
+    border-left: 3px solid #ccc
+    padding: 10px 10px 10px 24px
+    margin: 10px 0
+
+  .wp-block-image
+    margin: 1.5rem auto
+    text-align: center
+
+    img
+      max-width: 100%
+      height: auto
+      display: block
+      margin: 0 auto
+      border: 1px solid #ddd
+      padding: 4px
+      background: #ffffff
+
+    figcaption
+      margin-top: 8px
+      text-align: center
+      font-style: italic
+      font-size: 16px
+      line-height: 1.4
+      color: #767680
+      outline: none
+
+      &:empty:before
+        content: attr(data-placeholder)
+        color: #aaa
+
+@media (max-width: 768px)
+  .wp-body
+    padding: 10px 12px
+    min-height: 60px
+    font-size: 14px
+    line-height: 1.45
+
+    p
+      margin-bottom: 0.6rem
+
+    ul, ol
+      margin-left: 30px
+      margin-top: 0
+      margin-bottom: 1.15rem
+
+    ul
+      list-style: disc
+
+    ol
+      list-style: decimal
+
+    h3
+      font-family: Oswald, serif !important
+      font-size: 40px
+      line-height: 1.25
+      margin: 0 0 20px 0
+      color: #33363b
+      padding: 0
+      border: none
+      background: transparent
+      font-weight: 400
+
+    .wp-block-image
+      margin: 0.75rem auto
+
+      figcaption
+        font-size: 12px
+        margin-top: 4px

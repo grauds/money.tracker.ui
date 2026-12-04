@@ -23,6 +23,8 @@ import { ToolbarFormatEvent } from '../wp-toolbar/wp-toolbar.component';
 export class WpWysiwygEditorComponent implements AfterViewInit, OnChanges {
   @Input() initialHtml = '';
   @Input() isEditing = false;
+  @Input() _isCreatingNew = false;
+  @Input() _articleId: number | null = null;
 
   @Output() htmlChange = new EventEmitter<string>();
   @Output() format = new EventEmitter<ToolbarFormatEvent>();
@@ -66,6 +68,18 @@ export class WpWysiwygEditorComponent implements AfterViewInit, OnChanges {
 
   handleFormat(event: ToolbarFormatEvent): void {
     this.editor.execFormat(event.command, event.value);
+  }
+
+  getSelectedMedia(): HTMLElement | null {
+    return this.editor.selectedMedia();
+  }
+
+  triggerRemoveSelectedMedia(): void {
+    this.editor.removeSelectedMedia();
+  }
+
+  getCleanHtml(): string {
+    return this.editor.getCleanHtml();
   }
 
   handleHtmlChange(): void {

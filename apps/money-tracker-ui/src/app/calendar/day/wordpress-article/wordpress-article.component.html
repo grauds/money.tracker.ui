@@ -26,8 +26,14 @@
           ></h2>
         </div>
 
-        <div class="article-meta-edit">
-          <span class="meta-date">{{ date | date : 'shortTime' }}</span>
+        <!-- Excerpt -->
+        <div class="article-excerpt">
+        <textarea
+          class="excerpt-textarea"
+          placeholder="Аннотация (необязательно)..."
+          [value]="editingExcerpt()"
+          (input)="editingExcerpt.set($any($event).target.value)"
+        ></textarea>
         </div>
 
         <app-wp-tag-selector
@@ -51,19 +57,11 @@
         />
       </header>
 
-      <!-- Excerpt -->
-      <div class="article-excerpt">
-        <textarea
-          class="excerpt-textarea"
-          placeholder="Аннотация (необязательно)..."
-          [value]="editingExcerpt()"
-          (input)="editingExcerpt.set($any($event).target.value)"
-        ></textarea>
-      </div>
-
       <app-wp-wysiwyg-editor
         [initialHtml]="''"
         [isEditing]="isEditing()"
+        [_isCreatingNew]="isCreatingNew()"
+        [_articleId]="editingArticleId()"
         (inlineImagePasted)="handleInlineImagePasted($event)"
         (format)="handleFormat($event)"
         (removeSelectedMedia)="handleRemoveSelectedMedia()"
@@ -72,11 +70,11 @@
       <app-wp-toolbar
         [isSaving]="isSaving()"
         [isUploading]="isUploading()"
-        [selectedMedia]="null"
+        [selectedMedia]="selectedMedia()"
         (format)="handleFormat($event)"
         (save)="handleSave()"
         (cancel)="handleCancel()"
-        (removeSelectedMedia)="handleRemoveSelectedMedia()"
+        (removeSelectedMedia)="handleRemoveSelectedMedia(); syncSelectedMedia()"
       />
     </article>
   }
@@ -137,8 +135,14 @@
           }
 
           @if (isArticleBeingEdited(article.id)) {
-            <div class="article-meta-edit">
-              <span class="meta-date">{{ article.date | date : 'shortTime' }}</span>
+
+            <div class="article-excerpt">
+              <textarea
+                class="excerpt-textarea"
+                placeholder="Аннотация (необязательно)..."
+                [value]="editingExcerpt()"
+                (input)="editingExcerpt.set($any($event).target.value)"
+              ></textarea>
             </div>
 
             <app-wp-tag-selector
@@ -161,9 +165,6 @@
               (newCategoryInputChange)="newCategoryInput.set($event)"
             />
           } @else {
-            <div class="article-meta">
-              <span>{{ article.date | date : 'shortTime' }}</span>
-            </div>
 
             <app-wp-tag-selector
               [availableTags]="availableTags()"
@@ -183,9 +184,12 @@
 
         <!-- Content body -->
         @if (isArticleBeingEdited(article.id)) {
+
           <app-wp-wysiwyg-editor
             [initialHtml]="article.content.rendered"
             [isEditing]="true"
+            [_isCreatingNew]="false"
+            [_articleId]="article.id"
             (inlineImagePasted)="handleInlineImagePasted($event)"
             (format)="handleFormat($event)"
             (removeSelectedMedia)="handleRemoveSelectedMedia()"
@@ -194,15 +198,15 @@
           <app-wp-toolbar
             [isSaving]="isSaving()"
             [isUploading]="isUploading()"
-            [selectedMedia]="null"
+            [selectedMedia]="selectedMedia()"
             (format)="handleFormat($event)"
             (save)="handleSave()"
             (cancel)="handleCancel()"
-            (removeSelectedMedia)="handleRemoveSelectedMedia()"
+            (removeSelectedMedia)="handleRemoveSelectedMedia(); syncSelectedMedia()"
           />
         } @else {
           <div class="wp-body">
-            <span [innerHTML]="article.content.safeRendered"></span>
+            <div [innerHTML]="article.content.safeRendered"></div>
           </div>
         }
       </article>

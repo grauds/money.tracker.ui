@@ -1,7 +1,7 @@
 @if (readOnly()) {
   <!-- Read-only mode: show badges -->
   <div class="wp-meta-selector">
-    <div class="meta-selector-label">Теги</div>
+    <div class="meta-selector-label">Tags</div>
     <div class="meta-selector-badges">
       @for (tag of selectedTags(); track tag.id) {
         <span class="meta-badge">#{{ tag.name }}</span>
@@ -11,12 +11,12 @@
 } @else {
   <!-- Edit mode: input + dropdown + selected badges -->
   <div class="wp-meta-selector">
-    <div class="meta-selector-label">Теги</div>
+    <div class="meta-selector-label">Tags</div>
     <div class="wp-meta-input-row">
       <input
         type="text"
         class="meta-input"
-        placeholder="Выберите теги..."
+        placeholder="Choose tags..."
         [value]="newTagInput()"
         (input)="onNewTagInput($event)"
         (keydown.enter)="$event.preventDefault(); onEnterKey()"

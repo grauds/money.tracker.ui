@@ -9,7 +9,8 @@ import {
   ChangeDetectionStrategy,
   signal,
   computed,
-  ViewChild,
+  ViewChildren,
+  QueryList,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -50,7 +51,22 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   @Input() date: string | undefined;
   @Output() articleSaved = new EventEmitter<void>();
 
-  @ViewChild(WpWysiwygEditorComponent) wysiwygEditorComp?: WpWysiwygEditorComponent;
+  @ViewChildren(WpWysiwygEditorComponent) wysiwygEditors?: QueryList<WpWysiwygEditorComponent>;
+
+  private getActiveEditor(): WpWysiwygEditorComponent | undefined {
+    if (this.isCreatingNew()) {
+      return this.wysiwygEditors?.toArray().find(
+        (comp) => comp._isCreatingNew,
+      );
+    }
+    const articleId = this.editingArticleId();
+    if (articleId !== null) {
+      return this.wysiwygEditors?.toArray().find(
+        (comp) => comp._articleId === articleId,
+      );
+    }
+    return undefined;
+  }
 
   // Internal managed state
   articles = signal<WordPressArticle[]>([]);
@@ -67,6 +83,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
 
   featuredMediaId = signal<number | undefined>(undefined);
   featuredImagePreview = signal<string | null>(null);
+  selectedMedia = signal<HTMLElement | null>(null);
 
   availableTags = signal<WordPressTag[]>([]);
   selectedTagIds = signal<number[]>([]);
@@ -167,7 +184,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     // Attach editor after change detection
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        this.wysiwygEditorComp?.attachEditor();
+        this.getActiveEditor()?.attachEditor();
       });
     });
   }
@@ -263,7 +280,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   // ---- Toolbar events ----
 
   handleFormat(event: ToolbarFormatEvent): void {
-    this.wysiwygEditorComp?.editor.execFormat(event.command, event.value);
+    this.getActiveEditor()?.handleFormat(event);
   }
 
   handleSave(): void {
@@ -276,6 +293,11 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
 
   // ---- Wysiwyg events ----
 
+  syncSelectedMedia(): void {
+    const editor = this.getActiveEditor();
+    this.selectedMedia.set(editor?.selectedMedia ?? null);
+  }
+
   handleInlineImagePasted(event: ClipboardEvent): void {
     const items = event.clipboardData?.items;
     if (!items) return;
@@ -286,7 +308,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     if (!imageItem) return;
 
     event.preventDefault();
-    this.wysiwygEditorComp?.editor.saveSelection();
+    this.getActiveEditor()?.editor.saveSelection();
 
     const blob = imageItem.getAsFile();
     if (!blob) return;
@@ -297,18 +319,20 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   }
 
   handleRemoveSelectedMedia(): void {
-    const selected = this.wysiwygEditorComp?.editor.selectedMedia();
+    const editor = this.getActiveEditor();
+    if (!editor) return;
+    const selected = editor.getSelectedMedia();
     if (selected) {
       const mediaId = selected.getAttribute('data-media-id');
       if (mediaId) {
         this.wordpressService.deleteMedia(parseInt(mediaId, 10)).subscribe({
           next: () => {
-            this.wysiwygEditorComp?.editor.removeSelectedMedia();
+            editor.triggerRemoveSelectedMedia();
           },
           error: () => this.errorMessage.set('Failed to delete image.'),
         });
       } else {
-        this.wysiwygEditorComp?.editor.removeSelectedMedia();
+        editor.triggerRemoveSelectedMedia();
       }
     }
   }
@@ -357,7 +381,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
       .subscribe({
         next: (media) => {
           this.isUploading.set(false);
-          this.wysiwygEditorComp?.editor.insertImage(media.source_url, file.name, media.id);
+          this.getActiveEditor()?.editor.insertImage(media.source_url, file.name, media.id);
           if (!this.featuredMediaId()) {
             this.featuredMediaId.set(media.id);
             this.featuredImagePreview.set(media.source_url);
@@ -377,7 +401,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
       '.is-editing-mode .article-title.editable-rect',
     ) as HTMLElement;
     const rawTitle = titleEl?.innerText.trim() || this.editingTitle().trim() || '';
-    const htmlContent = this.wysiwygEditorComp?.editor.getCleanHtml() || '';
+    const htmlContent = this.getActiveEditor()?.getCleanHtml() || '';
     const excerpt = this.editingExcerpt().trim();
 
     if (!rawTitle) {

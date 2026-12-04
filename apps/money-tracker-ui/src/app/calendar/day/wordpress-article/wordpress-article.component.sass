@@ -52,16 +52,16 @@ $paper-bg: #faf8f5
     gap: 16px
 
   .article-title
-    font-family: $font-serif
-    font-size: 48px
-    font-weight: 700
+    font-family: Oswald, serif !important
+    font-size: 60px
     line-height: 1.25
     margin: 0 0 6px 0
-    color: $text-ink
+    color: #33363b
     flex: 1
     padding: 0
     border: none
     background: transparent
+    font-weight: 400
 
     &:empty:before
       content: attr(data-placeholder)
@@ -162,10 +162,34 @@ $paper-bg: #faf8f5
     &:last-child
       margin-bottom: 0
 
-  span[innerHTML]
-    // Allow innerHTML content to render normally
+  h3, h4
+    margin: 0 0 6px 0
+    color: #33363b
+    font-weight: 400
 
-::ng-deep .wp-body .wp-block-image
+  h3
+    font-family: Oswald, serif !important
+    font-size: 40px
+    line-height: 1.25
+
+  ul, ol
+    margin-left: 30px
+    margin-top: 0
+    margin-bottom: 1.15rem
+
+  ul
+    list-style: disc
+
+  ol
+    list-style: decimal
+
+  blockquote
+    font-style: italic
+    border-left: 3px solid #ccc
+    padding: 10px 10px 10px 24px
+    margin: 10px 0
+
+.wp-body .wp-block-image
   margin: 1.5rem auto
   text-align: center
 
@@ -228,7 +252,29 @@ $paper-bg: #faf8f5
     p
       margin-bottom: 0.6rem
 
-  ::ng-deep .wp-body .wp-block-image
+    ul, ol
+      margin-left: 30px
+      margin-top: 0
+      margin-bottom: 1.15rem
+
+    ul
+      list-style: disc
+
+    ol
+      list-style: decimal
+
+    h3
+      font-family: Oswald, serif !important
+      font-size: 40px
+      line-height: 1.25
+      margin: 0 0 6px 0
+      color: #33363b
+      padding: 0
+      border: none
+      background: transparent
+      font-weight: 400
+
+  .wp-body .wp-block-image
     margin: 0.75rem auto
 
     figcaption
