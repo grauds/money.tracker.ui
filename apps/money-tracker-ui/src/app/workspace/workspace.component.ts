@@ -25,7 +25,6 @@ export class WorkspaceComponent implements OnInit {
     const buckets: TimelineBucket[] = [];
 
     for (let year = currentYear; year >= startYear; year--) {
-
       if (year === currentYear) {
         buckets.push({
           id: todayFormatted,
@@ -33,14 +32,14 @@ export class WorkspaceComponent implements OnInit {
           year: year,
           yearLabel: `${year}`,
         });
-      } else {
-        buckets.push({
-          id: `${year}-01-01`,
-          label: `${year}`,
-          year: year,
-          yearLabel: `${year}`,
-        });
       }
+
+      buckets.push({
+        id: `${year}-01-01`,
+        label: `${year}`,
+        year: year,
+        yearLabel: `${year}`,
+      });
     }
 
     return buckets;
