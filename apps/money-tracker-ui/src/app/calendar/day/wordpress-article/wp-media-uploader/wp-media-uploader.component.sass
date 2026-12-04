@@ -1,0 +1,79 @@
+$text-ink: #1a1a1a
+$card-bg: #ffffff
+$border-color: #ddd
+$paper-bg: #faf8f5
+
+.editable-rect
+  border: 1px dashed rgba(26, 26, 26, 0.35)
+  background: rgba(250, 248, 245, 0.45)
+  transition: border-color 0.15s ease, background-color 0.15s ease
+
+  &:hover
+    border-color: rgba(26, 26, 26, 0.65)
+    background: rgba(250, 248, 245, 0.75)
+
+  &:focus, &:focus-within
+    outline: none
+    border-style: solid
+    border-color: $text-ink
+    background: rgba(255, 255, 255, 0.85)
+
+.cover-rect
+  position: relative
+  margin: 16px 24px 0
+  min-height: 54px
+  display: flex
+  align-items: center
+  justify-content: center
+  overflow: hidden
+
+  &.has-cover
+    max-height: 360px
+    padding: 0
+
+    .wp-responsive-banner
+      width: 100%
+      height: 100%
+      object-fit: cover
+      display: block
+
+  .cover-overlay-controls
+    position: relative
+    z-index: 2
+    display: flex
+    gap: 8px
+    padding: 10px
+
+  &.has-cover .cover-overlay-controls
+    position: absolute
+    bottom: 12px
+    right: 12px
+    padding: 0
+
+.paper-btn
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
+  font-size: 11px
+  font-weight: 600
+  letter-spacing: 0.3px
+  padding: 4px 11px
+  background: $card-bg
+  color: $text-ink
+  border: 1px solid $border-color
+  cursor: pointer
+  transition: background-color 0.15s ease, border-color 0.15s ease
+
+  &:hover:not(:disabled)
+    background: $paper-bg
+    border-color: #888
+
+  &.primary
+    background: $text-ink
+    color: #ffffff
+    border-color: $text-ink
+
+    &:hover:not(:disabled)
+      background: #333
+
+  &:disabled
+    opacity: 0.5
+    cursor: not-allowed

@@ -4,130 +4,87 @@
     <div class="paper-alert">{{ errorMessage() }}</div>
   }
 
-  @if (isEditing()) {
-    <div class="wysiwyg-sticky-bar">
-      <div class="toolbar-group">
-        <button type="button" class="tool-btn" (click)="editor.execFormat('bold')" title="Жирный">
-          <strong>B</strong>
-        </button>
-        <button type="button" class="tool-btn" (click)="editor.execFormat('italic')" title="Курсив">
-          <em>I</em>
-        </button>
-        <button type="button" class="tool-btn" (click)="editor.execFormat('underline')" title="Подчёркнутый">
-          <u>U</u>
-        </button>
-        <span class="toolbar-sep"></span>
-        <button type="button" class="tool-btn" (click)="editor.execFormat('formatBlock', 'H3')" title="Подзаголовок">
-          H3
-        </button>
-        <button type="button" class="tool-btn" (click)="editor.execFormat('formatBlock', 'P')" title="Параграф">
-          ¶
-        </button>
-        <button type="button" class="tool-btn" (click)="editor.execFormat('formatBlock', 'BLOCKQUOTE')" title="Цитата">
-          "Quote"
-        </button>
-        <button type="button" class="tool-btn" (click)="editor.execFormat('insertUnorderedList')" title="Список">
-          • List
-        </button>
-        <span class="toolbar-sep"></span>
-        <label class="tool-btn upload-tool" title="Вставить изображение в текст">
-          {{ isUploading() ? 'Загрузка...' : '+ Фото в текст' }}
-          <input
-            type="file"
-            accept="image/*"
-            hidden
-            [disabled]="isUploading()"
-            (change)="onInlineImageSelected($event)"
-          />
-        </label>
-
-        @if (editor.selectedMedia()) {
-          <button type="button" class="tool-btn danger" (click)="editor.removeSelectedMedia()">
-            Удалить выбранное фото
-          </button>
-        }
-      </div>
-
-      <div class="toolbar-group">
-        <button type="button" class="paper-btn" (click)="cancelEdit()" [disabled]="isSaving()">
-          Отмена
-        </button>
-        <button
-          type="button"
-          class="paper-btn primary"
-          (click)="saveArticle()"
-          [disabled]="isSaving() || isUploading()"
-        >
-          {{ isSaving() ? 'Сохранение...' : 'Сохранить' }}
-        </button>
-      </div>
-    </div>
-  }
-
   @if (isCreatingNew()) {
     <article class="diary-article is-editing-mode">
-      <div class="editable-rect cover-rect" [class.has-cover]="!!featuredImagePreview()">
-        @if (featuredImagePreview()) {
-          <img [src]="featuredImagePreview()" alt="Cover" class="wp-responsive-banner" />
-        }
-        <div class="cover-overlay-controls">
-          <label class="paper-btn">
-            {{ featuredImagePreview() ? 'Заменить обложку' : '+ Добавить обложку' }}
-            <input type="file" accept="image/*" hidden (change)="onFeaturedImageSelected($event)" />
-          </label>
-          @if (featuredImagePreview()) {
-            <button type="button" class="paper-btn" (click)="removeFeaturedImage()">Убрать</button>
-          }
-        </div>
-      </div>
+      <app-wp-media-uploader
+        [postId]="null"
+        [date]="date"
+        [isUploading]="isUploading()"
+        [featuredMediaId]="featuredMediaId()"
+        [featuredImagePreview]="featuredImagePreview()"
+        (featuredImageUploaded)="handleFeaturedImageUploaded($event)"
+        (featuredImageRemoved)="handleFeaturedImageRemoved()"
+        (featuredImagePasted)="handleFeaturedImagePasted($event)"
+      />
 
       <header class="article-header">
-        <h2
-          #titleAreaCreate
-          class="article-title editable-rect"
-          contenteditable="true"
-          data-placeholder="Заголовок записи..."
-        ></h2>
-
-        <div class="article-meta editable-rect tags-rect">
-          <div class="inline-tags-wrapper">
-            @for (tag of selectedTags(); track tag.id) {
-              <span class="tag-badge">
-                #{{ tag.name }}
-                <button type="button" class="tag-remove" (click)="toggleTag(tag.id)">×</button>
-              </span>
-            }
-
-            <div class="inline-tag-adder">
-              <input
-                type="text"
-                class="transparent-tag-input"
-                placeholder="+ тег (Enter)..."
-                [ngModel]="newTagInput()"
-                (ngModelChange)="newTagInput.set($event)"
-                (keydown.enter)="$event.preventDefault(); addOrCreateTag()"
-              />
-              @if (filteredTags().length > 0 && newTagInput().trim()) {
-                <div class="tag-dropdown">
-                  @for (tag of filteredTags(); track tag.id) {
-                    <button type="button" (click)="toggleTag(tag.id)">#{{ tag.name }}</button>
-                  }
-                </div>
-              }
-            </div>
-          </div>
+        <div class="article-title-row">
+          <h2
+            class="article-title"
+            contenteditable="true"
+            data-placeholder="Заголовок записи..."
+          ></h2>
         </div>
+
+        <div class="article-meta-edit">
+          <span class="meta-date">{{ date | date : 'shortTime' }}</span>
+        </div>
+
+        <app-wp-tag-selector
+          [availableTags]="availableTags()"
+          [selectedTagIds]="selectedTagIds()"
+          [newTagInput]="newTagInput()"
+          [readOnly]="false"
+          (toggleTag)="toggleTag($event)"
+          (createTag)="addOrCreateTag()"
+          (newTagInputChange)="newTagInput.set($event)"
+        />
+
+        <app-wp-category-selector
+          [availableCategories]="availableCategories()"
+          [selectedCategoryIds]="selectedCategoryIds()"
+          [newCategoryInput]="newCategoryInput()"
+          [readOnly]="false"
+          (toggleCategory)="toggleCategory($event)"
+          (createCategory)="addOrCreateCategory()"
+          (newCategoryInputChange)="newCategoryInput.set($event)"
+        />
+
+        <app-wp-category-selector
+          [availableCategories]="availableCategories()"
+          [selectedCategoryIds]="selectedCategoryIds()"
+          [newCategoryInput]="newCategoryInput()"
+          [readOnly]="false"
+          (toggleCategory)="toggleCategory($event)"
+          (createCategory)="addOrCreateCategory()"
+          (newCategoryInputChange)="newCategoryInput.set($event)"
+        />
       </header>
 
-      <div
-        #editorAreaCreate
-        class="wp-body wysiwyg-blocks-container"
-        contenteditable="true"
-        (mousedown)="editor.handleMouseDown($event)"
-        (keydown)="editor.handleKeyDown($event)"
-        (paste)="onEditorPaste($event)"
-        data-placeholder="Write today's diary entry..."
-      ></div>
+      <!-- Excerpt -->
+      <div class="article-excerpt">
+        <textarea
+          class="excerpt-textarea"
+          placeholder="Аннотация (необязательно)..."
+          [value]="editingExcerpt()"
+          (input)="editingExcerpt.set($any($event).target.value)"
+        ></textarea>
+      </div>
+
+      <app-wp-wysiwyg-editor
+        [initialHtml]="''"
+        [isEditing]="isEditing()"
+        (inlineImagePasted)="handleInlineImagePasted($event)"
+      />
+
+      <app-wp-toolbar
+        [isSaving]="isSaving()"
+        [isUploading]="isUploading()"
+        [selectedMedia]="null"
+        (save)="handleSave()"
+        (cancel)="handleCancel()"
+        (removeSelectedMedia)="handleRemoveSelectedMedia()"
+      />
     </article>
   }
 
@@ -137,20 +94,16 @@
 
         <!-- Cover image -->
         @if (isArticleBeingEdited(article.id)) {
-          <div class="editable-rect cover-rect" [class.has-cover]="!!featuredImagePreview()">
-            @if (featuredImagePreview()) {
-              <img [src]="featuredImagePreview()" alt="Cover" class="wp-responsive-banner" />
-            }
-            <div class="cover-overlay-controls">
-              <label class="paper-btn">
-                {{ featuredImagePreview() ? 'Заменить обложку' : '+ Добавить обложку' }}
-                <input type="file" accept="image/*" hidden (change)="onFeaturedImageSelected($event)" />
-              </label>
-              @if (featuredImagePreview()) {
-                <button type="button" class="paper-btn" (click)="removeFeaturedImage()">Убрать</button>
-              }
-            </div>
-          </div>
+          <app-wp-media-uploader
+            [postId]="article.id"
+            [date]="date"
+            [isUploading]="isUploading()"
+            [featuredMediaId]="featuredMediaId()"
+            [featuredImagePreview]="featuredImagePreview()"
+            (featuredImageUploaded)="handleFeaturedImageUploaded($event)"
+            (featuredImageRemoved)="handleFeaturedImageRemoved()"
+            (featuredImagePasted)="handleFeaturedImagePasted($event)"
+          />
         } @else if (article.featuredImageUrl) {
           <div class="wp-featured-media">
             <img
@@ -162,13 +115,12 @@
         }
 
         <header class="article-header">
-          <!-- Title: always present, contenteditable toggled by isEditing -->
+          <!-- Title -->
           <div class="article-title-row">
             <h2
               class="article-title editable-rect"
               [attr.contenteditable]="isArticleBeingEdited(article.id) ? 'true' : 'false'"
               [attr.data-placeholder]="isArticleBeingEdited(article.id) ? 'Заголовок записи...' : null"
-              (input)="onTitleInput(article, $event)"
             >
               @if (isArticleBeingEdited(article.id)) {
                 {{ editingTitle() }}
@@ -185,61 +137,74 @@
           </div>
 
           <!-- Meta row -->
-          @if (isArticleBeingEdited(article.id)) {
-            <div class="article-meta editable-rect tags-rect">
-              <span>{{ article.date | date : 'shortTime' }}</span>
-              <span class="meta-sep">•</span>
-              <div class="inline-tags-wrapper">
-                @for (tag of selectedTags(); track tag.id) {
-                  <span class="tag-badge">
-                    #{{ tag.name }}
-                    <button type="button" class="tag-remove" (click)="toggleTag(tag.id)">×</button>
-                  </span>
-                }
-                <div class="inline-tag-adder">
-                  <input
-                    type="text"
-                    class="transparent-tag-input"
-                    placeholder="+ тег (Enter)..."
-                    [ngModel]="newTagInput()"
-                    (ngModelChange)="newTagInput.set($event)"
-                    (keydown.enter)="$event.preventDefault(); addOrCreateTag()"
-                  />
-                  @if (filteredTags().length > 0 && newTagInput().trim()) {
-                    <div class="tag-dropdown">
-                      @for (tag of filteredTags(); track tag.id) {
-                        <button type="button" (click)="toggleTag(tag.id)">#{{ tag.name }}</button>
-                      }
-                    </div>
-                  }
-                </div>
-              </div>
+          @if (!isArticleBeingEdited(article.id) && article.excerpt?.rendered) {
+            <div class="article-excerpt">
+              <span [innerHTML]="article.excerpt.safeRendered"></span>
             </div>
+          }
+
+          @if (isArticleBeingEdited(article.id)) {
+            <div class="article-meta-edit">
+              <span class="meta-date">{{ article.date | date : 'shortTime' }}</span>
+            </div>
+
+            <app-wp-tag-selector
+              [availableTags]="availableTags()"
+              [selectedTagIds]="selectedTagIds()"
+              [newTagInput]="newTagInput()"
+              [readOnly]="false"
+              (toggleTag)="toggleTag($event)"
+              (createTag)="addOrCreateTag()"
+              (newTagInputChange)="newTagInput.set($event)"
+            />
+
+            <app-wp-category-selector
+              [availableCategories]="availableCategories()"
+              [selectedCategoryIds]="selectedCategoryIds()"
+              [newCategoryInput]="newCategoryInput()"
+              [readOnly]="false"
+              (toggleCategory)="toggleCategory($event)"
+              (createCategory)="addOrCreateCategory()"
+              (newCategoryInputChange)="newCategoryInput.set($event)"
+            />
           } @else {
             <div class="article-meta">
               <span>{{ article.date | date : 'shortTime' }}</span>
-              @if (getArticleTags(article).length > 0) {
-                <span class="meta-sep">•</span>
-                <div class="article-tags">
-                  @for (tag of getArticleTags(article); track tag.id) {
-                    <span class="tag-badge">#{{ tag.name }}</span>
-                  }
-                </div>
-              }
             </div>
+
+            <app-wp-tag-selector
+              [availableTags]="availableTags()"
+              [selectedTagIds]="getArticleTagIds(article)"
+              [newTagInput]="''"
+              [readOnly]="true"
+            />
+
+            <app-wp-category-selector
+              [availableCategories]="availableCategories()"
+              [selectedCategoryIds]="getArticleCategoryIds(article)"
+              [newCategoryInput]="''"
+              [readOnly]="true"
+            />
           }
         </header>
 
-        <!-- Content body: shown/hidden by @if, editor attaches after render -->
+        <!-- Content body -->
         @if (isArticleBeingEdited(article.id)) {
-          <div
-            class="wp-body wysiwyg-blocks-container"
-            contenteditable="true"
-            (mousedown)="editor.handleMouseDown($event)"
-            (keydown)="editor.handleKeyDown($event)"
-            (paste)="onEditorPaste($event)"
-            data-placeholder="Write today's diary entry..."
-          ></div>
+          <app-wp-wysiwyg-editor
+            [initialHtml]="article.content.rendered"
+            [isEditing]="true"
+            (inlineImagePasted)="handleInlineImagePasted($event)"
+            (removeSelectedMedia)="handleRemoveSelectedMedia()"
+          />
+
+          <app-wp-toolbar
+            [isSaving]="isSaving()"
+            [isUploading]="isUploading()"
+            [selectedMedia]="null"
+            (save)="handleSave()"
+            (cancel)="handleCancel()"
+            (removeSelectedMedia)="handleRemoveSelectedMedia()"
+          />
         } @else {
           <div class="wp-body">
             <span [innerHTML]="article.content.safeRendered"></span>

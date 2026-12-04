@@ -150,12 +150,15 @@ export class WysiwygEditor {
     }
   }
 
-  insertImage(url: string, alt: string): void {
+  insertImage(url: string, alt: string, mediaId?: number): void {
     if (!this.root) return;
 
     const figure = document.createElement('figure');
     figure.className = 'wp-block-image';
     figure.setAttribute('contenteditable', 'false');
+    if (mediaId) {
+      figure.setAttribute('data-media-id', String(mediaId));
+    }
 
     const img = document.createElement('img');
     img.src = url;

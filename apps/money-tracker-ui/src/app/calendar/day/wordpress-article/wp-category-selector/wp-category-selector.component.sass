@@ -1,0 +1,113 @@
+$text-ink: #1a1a1a
+$text-muted: #767680
+$font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
+$card-bg: #ffffff
+$border-color: #ddd
+$paper-bg: #faf8f5
+
+.wp-meta-selector
+  width: 100%
+  pointer-events: auto
+
+.meta-selector-label
+  font-size: 10px
+  font-weight: 600
+  text-transform: uppercase
+  letter-spacing: 0.5px
+  color: $text-muted
+  margin-bottom: 4px
+
+.wp-meta-input-row
+  position: relative
+  width: 100%
+
+.meta-input
+  width: 100%
+  font-family: $font-serif
+  font-size: 12px
+  border: 1px solid transparent
+  background: transparent
+  color: $text-ink
+  padding: 4px 8px
+  outline: none
+  transition: border-color 0.15s ease
+
+  &:focus
+    border-color: $border-color
+    background: rgba(250, 248, 245, 0.3)
+
+  &::placeholder
+    color: #aaa
+    font-style: italic
+
+.meta-dropdown
+  position: absolute
+  top: 100%
+  left: 0
+  right: 0
+  z-index: 30
+  display: flex
+  flex-direction: column
+  max-height: 160px
+  overflow-y: auto
+  background: $card-bg
+  border: 1px solid $border-color
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08)
+
+  button
+    text-align: left
+    padding: 4px 8px
+    background: transparent
+    border: none
+    border-bottom: 1px solid #f0f0f0
+    font-family: $font-serif
+    font-size: 12px
+    cursor: pointer
+    color: $text-ink
+
+    &:hover
+      background: $paper-bg
+
+.meta-selected-tags
+  display: flex
+  flex-wrap: wrap
+  gap: 4px
+  margin-top: 4px
+  position: relative
+  z-index: 5
+
+.meta-badge
+  display: inline-flex
+  align-items: center
+  font-style: normal
+  background: $paper-bg
+  border: 1px solid $border-color
+  padding: 1px 6px
+  font-size: 11px
+  color: $text-ink
+  pointer-events: auto
+
+.meta-selector-badges
+  display: flex
+  flex-wrap: wrap
+  gap: 4px
+
+.badge-remove
+  background: none
+  border: none
+  cursor: pointer
+  color: $text-muted
+  padding: 0 2px 0 6px
+  font-size: 16px
+  line-height: 1
+  pointer-events: auto
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  width: 16px
+  height: 16px
+  border-radius: 50%
+
+  &:hover
+    color: #9b1c1c
+    background: rgba(0, 0, 0, 0.05)
