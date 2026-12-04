@@ -23,6 +23,7 @@
             class="article-title"
             contenteditable="true"
             data-placeholder="Заголовок записи..."
+            (input)="editingTitle.set($any($event.target).innerText)"
           ></h2>
         </div>
 
@@ -112,6 +113,7 @@
               class="article-title"
               [attr.contenteditable]="isArticleBeingEdited(article.id) ? 'true' : 'false'"
               [attr.data-placeholder]="isArticleBeingEdited(article.id) ? 'Заголовок записи...' : null"
+              (input)="isArticleBeingEdited(article.id) && editingTitle.set($any($event.target).innerText)"
             >
               @if (isArticleBeingEdited(article.id)) {
                 {{ editingTitle() }}

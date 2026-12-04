@@ -397,16 +397,12 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   // ---- Save ----
 
   saveArticle(): void {
-    const titleEl = document.querySelector(
-      '.is-editing-mode .article-title.editable-rect',
-    ) as HTMLElement;
-    const rawTitle = titleEl?.innerText.trim() || this.editingTitle().trim() || '';
+    const rawTitle = this.editingTitle().trim() || '';
     const htmlContent = this.getActiveEditor()?.getCleanHtml() || '';
     const excerpt = this.editingExcerpt().trim();
 
     if (!rawTitle) {
       this.errorMessage.set('Please enter a title for your entry.');
-      titleEl?.focus();
       return;
     }
 
@@ -441,20 +437,6 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
       });
     } else {
       payload.date = this.buildWordpressDateString(this.date);
-      const optimisticArticle: WordPressArticle = {
-        id: 0,
-        date: payload.date,
-        title: { rendered: payload.title },
-        content: { rendered: payload.content, safeRendered: null },
-        excerpt: { rendered: excerpt, safeRendered: null, protected: false },
-        tags: payload.tags,
-        categories: payload.categories,
-        ...(payload.featured_media !== undefined
-          ? { featured_media: payload.featured_media }
-          : {}),
-      };
-
-      this.articles.update((prev) => [...prev, optimisticArticle]);
 
       this.wordpressService.createArticle(payload).subscribe({
         next: () => {
@@ -464,7 +446,6 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
         },
         error: () => {
           this.isSaving.set(false);
-          this.articles.update((prev) => prev.filter((a) => a.id !== 0));
           this.errorMessage.set('Failed to create entry.');
         },
       });
