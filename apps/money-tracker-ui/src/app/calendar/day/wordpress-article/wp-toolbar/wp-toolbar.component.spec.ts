@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WpToolbarComponent } from './wp-toolbar.component';
-import { ToolbarFormatEvent } from './wp-toolbar.component';
 
 describe('WpToolbarComponent', () => {
   let component: WpToolbarComponent;

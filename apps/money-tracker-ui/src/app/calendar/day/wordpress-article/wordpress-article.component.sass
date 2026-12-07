@@ -51,21 +51,23 @@ $paper-bg: #faf8f5
     align-items: flex-start
     gap: 16px
 
-    .article-title,
-    .article-title-view
-      flex: 1
-
-  .article-title
+  // Shared title styles (both editable and view modes)
+  .article-title,
+  .article-title-view
     font-family: Oswald, serif !important
     font-size: 60px
     line-height: 1.25
     margin: 0 0 6px 0
     color: #33363b
+    flex: 1
     padding: 0
     border: none
     background: transparent
     font-weight: 400
+    white-space: pre-wrap
+    word-break: break-word
 
+  .article-title
     &:empty:before
       content: attr(data-placeholder)
       color: #aaa
@@ -77,15 +79,6 @@ $paper-bg: #faf8f5
 
     &[contenteditable="false"]
       cursor: default
-
-  .article-title-view
-    font-family: Oswald, serif !important
-    font-size: 60px
-    line-height: 1.25
-    margin: 0 0 6px 0
-    color: #33363b
-    white-space: pre-wrap
-    word-break: break-word
 
   .article-meta
     display: flex
@@ -255,6 +248,7 @@ $paper-bg: #faf8f5
       font-size: 22px
       line-height: 1.2
       margin-bottom: 4px
+      flex: none
 
   .wp-body
     padding: 10px 12px

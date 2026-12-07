@@ -1,0 +1,26 @@
+<article class="diary-article" [class.is-editing-mode]="isEditing">
+  <!-- Cover image -->
+  @if (isEditing && !isCreatingNew) {
+    <app-wp-media-uploader
+      [postId]="articleId"
+      [date]="date"
+      [isUploading]="isUploading"
+      [featuredMediaId]="featuredMediaId"
+      [featuredImagePreview]="featuredImagePreview"
+      (featuredImageUploaded)="featuredImageUploaded.emit($event)"
+      (featuredImageRemoved)="featuredImageRemoved.emit()"
+      (featuredImagePasted)="featuredImagePasted.emit($event)"
+    />
+  } @else if (!isEditing && featuredImageUrl) {
+    <div class="wp-featured-media">
+      <img
+        [src]="featuredImageUrl"
+        [alt]="'Article'"
+        class="wp-responsive-banner"
+      />
+    </div>
+  }
+
+  <!-- Content projection -->
+  <ng-content />
+</article>

@@ -1,69 +1,45 @@
 <section class="panel chronicle-panel">
-
   @if (errorMessage()) {
     <div class="paper-alert">{{ errorMessage() }}</div>
   }
 
   @if (isCreatingNew()) {
-    <article class="diary-article is-editing-mode">
-      <app-wp-media-uploader
-        [postId]="null"
-        [date]="date"
-        [isUploading]="isUploading()"
-        [featuredMediaId]="featuredMediaId()"
-        [featuredImagePreview]="featuredImagePreview()"
-        (featuredImageUploaded)="handleFeaturedImageUploaded($event)"
-        (featuredImageRemoved)="handleFeaturedImageRemoved()"
-        (featuredImagePasted)="handleFeaturedImagePasted($event)"
+    <wp-article-card
+      [isEditing]="true"
+      [isCreatingNew]="true"
+      [date]="date"
+      [isUploading]="isUploading()"
+      [featuredMediaId]="featuredMediaId()"
+      [featuredImagePreview]="featuredImagePreview()"
+      (featuredImageUploaded)="handleFeaturedImageUploaded($event)"
+      (featuredImageRemoved)="handleFeaturedImageRemoved()"
+      (featuredImagePasted)="handleFeaturedImagePasted($event)"
+    >
+      <wp-article-header
+        mode="edit"
+        [editingTitle]="editingTitle()"
+        [editingExcerpt]="editingExcerpt()"
+        [availableTags]="availableTags()"
+        [selectedTagIds]="selectedTagIds()"
+        [newTagInput]="newTagInput()"
+        [availableCategories]="availableCategories()"
+        [selectedCategoryIds]="selectedCategoryIds()"
+        [newCategoryInput]="newCategoryInput()"
+        (titleInput)="onTitleInput($event)"
+        (excerptInput)="editingExcerpt.set($any($event).target.value)"
+        (toggleTag)="toggleTag($event)"
+        (createTag)="addOrCreateTag()"
+        (newTagInputChange)="newTagInput.set($event)"
+        (toggleCategory)="toggleCategory($event)"
+        (createCategory)="addOrCreateCategory()"
+        (newCategoryInputChange)="newCategoryInput.set($event)"
       />
-
-      <header class="article-header">
-        <div class="article-title-row">
-          <h2
-            #newArticleTitle
-            class="article-title"
-            contenteditable="true"
-            data-placeholder="Заголовок записи..."
-            (input)="onTitleInput($event)"
-          ></h2>
-        </div>
-
-        <!-- Excerpt -->
-        <div class="article-excerpt">
-        <textarea
-          class="excerpt-textarea"
-          placeholder="Аннотация (необязательно)..."
-          [value]="editingExcerpt()"
-          (input)="editingExcerpt.set($any($event).target.value)"
-        ></textarea>
-        </div>
-
-        <app-wp-tag-selector
-          [availableTags]="availableTags()"
-          [selectedTagIds]="selectedTagIds()"
-          [newTagInput]="newTagInput()"
-          [readOnly]="false"
-          (toggleTag)="toggleTag($event)"
-          (createTag)="addOrCreateTag()"
-          (newTagInputChange)="newTagInput.set($event)"
-        />
-
-        <app-wp-category-selector
-          [availableCategories]="availableCategories()"
-          [selectedCategoryIds]="selectedCategoryIds()"
-          [newCategoryInput]="newCategoryInput()"
-          [readOnly]="false"
-          (toggleCategory)="toggleCategory($event)"
-          (createCategory)="addOrCreateCategory()"
-          (newCategoryInputChange)="newCategoryInput.set($event)"
-        />
-      </header>
 
       <app-wp-wysiwyg-editor
         [initialHtml]="''"
-        [isEditing]="isEditing()"
-        [_isCreatingNew]="isCreatingNew()"
-        [_articleId]="editingArticleId()"
+        [isEditing]="true"
+        [_isCreatingNew]="true"
+        [_articleId]="null"
         (inlineImagePasted)="handleInlineImagePasted($event)"
         (format)="handleFormat($event)"
         (removeSelectedMedia)="handleRemoveSelectedMedia()"
@@ -78,114 +54,44 @@
         (cancel)="handleCancel()"
         (removeSelectedMedia)="handleRemoveSelectedMedia(); syncSelectedMedia()"
       />
-    </article>
+    </wp-article-card>
   }
 
   @if (articles().length > 0) {
     @for (article of articles(); track article.id) {
-      <article class="diary-article" [class.is-editing-mode]="isArticleBeingEdited(article.id)">
-
-        <!-- Cover image -->
+      <wp-article-card
+        [isEditing]="isArticleBeingEdited(article.id)"
+        [isCreatingNew]="false"
+        [articleId]="article.id"
+        [date]="date"
+        [isUploading]="isUploading()"
+        [featuredMediaId]="featuredMediaId()"
+        [featuredImagePreview]="featuredImagePreview()"
+        [featuredImageUrl]="article.featuredImageUrl || null"
+        (featuredImageUploaded)="handleFeaturedImageUploaded($event)"
+        (featuredImageRemoved)="handleFeaturedImageRemoved()"
+        (featuredImagePasted)="handleFeaturedImagePasted($event)"
+      >
         @if (isArticleBeingEdited(article.id)) {
-          <app-wp-media-uploader
-            [postId]="article.id"
-            [date]="date"
-            [isUploading]="isUploading()"
-            [featuredMediaId]="featuredMediaId()"
-            [featuredImagePreview]="featuredImagePreview()"
-            (featuredImageUploaded)="handleFeaturedImageUploaded($event)"
-            (featuredImageRemoved)="handleFeaturedImageRemoved()"
-            (featuredImagePasted)="handleFeaturedImagePasted($event)"
+          <wp-article-header
+            mode="edit"
+            [editingTitle]="editingTitle()"
+            [editingExcerpt]="editingExcerpt()"
+            [availableTags]="availableTags()"
+            [selectedTagIds]="selectedTagIds()"
+            [newTagInput]="newTagInput()"
+            [availableCategories]="availableCategories()"
+            [selectedCategoryIds]="selectedCategoryIds()"
+            [newCategoryInput]="newCategoryInput()"
+            (titleInput)="onTitleInput($event)"
+            (excerptInput)="editingExcerpt.set($any($event).target.value)"
+            (toggleTag)="toggleTag($event)"
+            (createTag)="addOrCreateTag()"
+            (newTagInputChange)="newTagInput.set($event)"
+            (toggleCategory)="toggleCategory($event)"
+            (createCategory)="addOrCreateCategory()"
+            (newCategoryInputChange)="newCategoryInput.set($event)"
           />
-        } @else if (article.featuredImageUrl) {
-          <div class="wp-featured-media">
-            <img
-              [src]="article.featuredImageUrl"
-              [alt]="article.title.rendered"
-              class="wp-responsive-banner"
-            />
-          </div>
-        }
-
-        <header class="article-header">
-          <!-- Title -->
-          <div class="article-title-row">
-            @if (!isArticleBeingEdited(article.id)) {
-              <h2 class="article-title article-title-view" [innerHTML]="article.title.rendered"></h2>
-            } @else {
-              <h2
-                #existingArticleTitle
-                class="article-title"
-                contenteditable="true"
-                data-placeholder="Заголовок записи..."
-                (input)="onTitleInput($event)"
-              ></h2>
-            }
-
-            @if (!isArticleBeingEdited(article.id)) {
-              <button type="button" class="paper-btn" (click)="startEdit(article)">
-                Edit
-              </button>
-            }
-          </div>
-
-          <!-- Meta row -->
-          @if (!isArticleBeingEdited(article.id) && article.excerpt?.rendered) {
-            <div class="article-excerpt">
-              <span [innerHTML]="article.excerpt.safeRendered"></span>
-            </div>
-          }
-
-          @if (isArticleBeingEdited(article.id)) {
-
-            <div class="article-excerpt">
-              <textarea
-                class="excerpt-textarea"
-                placeholder="Аннотация (необязательно)..."
-                [value]="editingExcerpt()"
-                (input)="editingExcerpt.set($any($event).target.value)"
-              ></textarea>
-            </div>
-
-            <app-wp-tag-selector
-              [availableTags]="availableTags()"
-              [selectedTagIds]="selectedTagIds()"
-              [newTagInput]="newTagInput()"
-              [readOnly]="false"
-              (toggleTag)="toggleTag($event)"
-              (createTag)="addOrCreateTag()"
-              (newTagInputChange)="newTagInput.set($event)"
-            />
-
-            <app-wp-category-selector
-              [availableCategories]="availableCategories()"
-              [selectedCategoryIds]="selectedCategoryIds()"
-              [newCategoryInput]="newCategoryInput()"
-              [readOnly]="false"
-              (toggleCategory)="toggleCategory($event)"
-              (createCategory)="addOrCreateCategory()"
-              (newCategoryInputChange)="newCategoryInput.set($event)"
-            />
-          } @else {
-
-            <app-wp-tag-selector
-              [availableTags]="availableTags()"
-              [selectedTagIds]="getArticleTagIds(article)"
-              [newTagInput]="''"
-              [readOnly]="true"
-            />
-
-            <app-wp-category-selector
-              [availableCategories]="availableCategories()"
-              [selectedCategoryIds]="getArticleCategoryIds(article)"
-              [newCategoryInput]="''"
-              [readOnly]="true"
-            />
-          }
-        </header>
-
-        <!-- Content body -->
-        @if (isArticleBeingEdited(article.id)) {
 
           <app-wp-wysiwyg-editor
             [initialHtml]="article.content.rendered"
@@ -207,11 +113,20 @@
             (removeSelectedMedia)="handleRemoveSelectedMedia(); syncSelectedMedia()"
           />
         } @else {
+          <wp-article-header
+            mode="view"
+            [title]="article.title.rendered"
+            [excerpt]="article.excerpt?.safeRendered"
+            [tagIds]="article.tags || []"
+            [categoryIds]="article.categories || []"
+            (edit)="startEdit(article)"
+          />
+
           <div class="wp-body">
             <div [innerHTML]="article.content.safeRendered"></div>
           </div>
         }
-      </article>
+      </wp-article-card>
     }
   } @else if (!isCreatingNew() && !isEditing()) {
     <div class="empty-diary">

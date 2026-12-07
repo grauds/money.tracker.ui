@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 export interface TagItem {
   id: number;
   name: string;
+  slug?: string;
 }
 
 @Component({
@@ -23,7 +24,7 @@ export class WpTagSelectorComponent {
   readonly createTag = output<string>();
   readonly newTagInputChange = output<string>();
 
-  protected readonly _newTagInput = signal('');
+  readonly _newTagInput = signal('');
 
   filteredTags = computed(() => {
     const query = this._newTagInput().trim().toLowerCase();

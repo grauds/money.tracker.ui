@@ -10,7 +10,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { WysiwygEditor } from '../wysiwyg-editor';
+import { WysiwygEditor } from './wysiwyg-editor';
 import { ToolbarFormatEvent } from '../wp-toolbar/wp-toolbar.component';
 
 @Component({

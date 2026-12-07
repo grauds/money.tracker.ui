@@ -1,0 +1,126 @@
+$text-ink: #1a1a1a
+$text-muted: #767680
+$font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif
+$card-bg: #ffffff
+$border-color: #ddd
+$paper-bg: #faf8f5
+
+.article-header
+  padding: 20px 24px 12px
+  border-bottom: 1px solid #eee
+
+  .article-title-row
+    display: flex
+    justify-content: space-between
+    align-items: flex-start
+    gap: 16px
+
+  .article-title
+    font-family: Oswald, serif !important
+    font-size: 60px
+    line-height: 1.25
+    margin: 0 0 6px 0
+    color: #33363b
+    padding: 0
+    border: none
+    background: transparent
+    font-weight: 400
+    flex: 1
+    white-space: pre-wrap
+    word-break: break-word
+
+    &:empty:before
+      content: attr(data-placeholder)
+      color: #aaa
+      font-weight: 400
+      font-style: italic
+
+    &[contenteditable="true"]
+      outline: none
+
+    &[contenteditable="false"]
+      cursor: default
+
+  .article-title-view
+    font-family: Oswald, serif !important
+    font-size: 60px
+    line-height: 1.25
+    margin: 0 0 6px 0
+    color: #33363b
+    flex: 1
+    white-space: pre-wrap
+    word-break: break-word
+
+  .article-meta
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
+    font-size: 11px
+    color: $text-muted
+    font-style: italic
+
+  .article-tags
+    display: inline-flex
+    flex-wrap: wrap
+    gap: 6px
+
+  .tag-badge
+    display: inline-flex
+    align-items: center
+    font-style: normal
+    background: $paper-bg
+    border: 1px solid $border-color
+    padding: 1px 6px
+    font-size: 10px
+    color: $text-ink
+
+.article-excerpt
+  padding: 16px 24px 12px
+  border-bottom: 1px solid #eee
+
+  span
+    font-style: italic
+    font-size: 16px
+    line-height: 1.6
+    color: $text-muted
+
+  .excerpt-textarea
+    width: 100%
+    min-height: 60px
+    font-family: $font-serif
+    font-size: 16px
+    font-style: italic
+    line-height: 1.6
+    color: $text-ink
+    background: transparent
+    border: 1px dashed rgba(26, 26, 26, 0.35)
+    padding: 8px 12px
+    resize: vertical
+    outline: none
+    transition: border-color 0.15s ease
+
+    &:focus
+      border-style: solid
+      border-color: $text-ink
+
+    &::placeholder
+      color: #aaa
+      font-style: italic
+
+// =====================================================================
+// COMPACT NARROW SCREEN LAYOUT
+// =====================================================================
+@media (max-width: 768px)
+  .article-header
+    padding: 10px 12px 8px
+
+    .article-title,
+    .article-title-view
+      font-size: 22px
+      line-height: 1.2
+      margin-bottom: 4px
+      flex: none
+
+  .article-excerpt
+    padding: 10px 12px 8px

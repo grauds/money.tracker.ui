@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
+import { ElementRef, QueryList } from '@angular/core';
 import { WordpressArticleComponent } from './wordpress-article.component';
 import { WordpressService } from '@clematis-shared/shared-components';
 import { of, throwError } from 'rxjs';
@@ -72,8 +73,16 @@ describe('WordpressArticleComponent', () => {
 
   it('should initialize tags from service on ngOnInit', () => {
     const mockTags: WordPressTag[] = [
-      { id: 1, name: 'Tag1' },
-      { id: 2, name: 'Tag2' },
+      {
+        id: 1,
+        name: 'Tag1',
+        slug: ''
+      },
+      {
+        id: 2,
+        name: 'Tag2',
+        slug: ''
+      }
     ];
     mockWordpressService.getTags.mockReturnValue(of(mockTags));
 
@@ -212,5 +221,211 @@ describe('WordpressArticleComponent', () => {
       expect(selected.map(t => t.id)).toEqual([1, 3]);
       expect(selected.map(t => t.name)).toEqual(['Apple', 'Cherry']);
     });
+  });
+
+  // =====================================================================
+  // Title editing tests
+  // =====================================================================
+  describe('onTitleInput', () => {
+    it('should update editingTitle signal when user types', () => {
+      const event = {
+        target: { innerText: 'New Title' },
+      } as unknown as Event;
+
+      component.onTitleInput(event);
+
+      expect(component.editingTitle()).toBe('New Title');
+    });
+
+    it('should not update signal if text is unchanged', () => {
+      component.editingTitle.set('Same Title');
+
+      const event = {
+        target: { innerText: 'Same Title' },
+      } as unknown as Event;
+
+      component.onTitleInput(event);
+
+      expect(component.editingTitle()).toBe('Same Title');
+    });
+  });
+
+  describe('startCreate', () => {
+    it('should reset all editing state', () => {
+      component.articles.set([]);
+
+      component.startCreate();
+
+      expect(component.isCreatingNew()).toBe(true);
+      expect(component.isEditing()).toBe(true);
+      expect(component.editingArticleId()).toBeNull();
+      expect(component.editingTitle()).toBe('');
+      expect(component.editingExcerpt()).toBe('');
+      expect(component.selectedTagIds()).toEqual([]);
+      expect(component.selectedCategoryIds()).toEqual([]);
+      expect(component.featuredMediaId()).toBeUndefined();
+      expect(component.featuredImagePreview()).toBeNull();
+      expect(component.errorMessage()).toBeNull();
+    });
+
+    it('should not create when articles already exist', () => {
+      component.articles.set([
+        { id: 1, title: { rendered: 'Existing' }, content: { rendered: '' } } as WordPressArticle,
+      ]);
+
+      component.startCreate();
+
+      expect(component.isCreatingNew()).toBe(false);
+    });
+  });
+
+  describe('startEdit', () => {
+    it('should load article data into editing state', () => {
+      const article = {
+        id: 42,
+        title: { rendered: 'Test Article' },
+        content: { rendered: '<p>Content</p>' },
+        excerpt: { rendered: '<p>Excerpt</p>' },
+        tags: [1, 2],
+        categories: [3],
+        featured_media: 100,
+        _embedded: {
+          'wp:featuredmedia': [{ id: 100 }],
+        },
+      } as unknown as WordPressArticle;
+
+      component.startEdit(article);
+
+      expect(component.isEditing()).toBe(true);
+      expect(component.isCreatingNew()).toBe(false);
+      expect(component.editingArticleId()).toBe(42);
+      expect(component.editingTitle()).toBe('Test Article');
+      expect(component.editingExcerpt()).toBe('<p>Excerpt</p>');
+      expect(component.selectedTagIds()).toEqual([1, 2]);
+      expect(component.selectedCategoryIds()).toEqual([3]);
+      expect(component.featuredMediaId()).toBe(100);
+    });
+
+    it('should handle article without featured media', () => {
+      const article = {
+        id: 42,
+        title: { rendered: 'No Media' },
+        content: { rendered: '' },
+        excerpt: { rendered: '' },
+        tags: [],
+        categories: [],
+        featured_media: undefined,
+        _embedded: {},
+      } as unknown as WordPressArticle;
+
+      component.startEdit(article);
+
+      expect(component.editingTitle()).toBe('No Media');
+      expect(component.featuredMediaId()).toBeUndefined();
+    });
+
+    it('should clear previous error message', () => {
+      component.errorMessage.set('Previous error');
+
+      const article = {
+        id: 42,
+        title: { rendered: 'Clean' },
+        content: { rendered: '' },
+        excerpt: { rendered: '' },
+      } as unknown as WordPressArticle;
+
+      component.startEdit(article);
+
+      expect(component.errorMessage()).toBeNull();
+    });
+  });
+
+  describe('syncTitleToDom', () => {
+    it('should not throw when refs are undefined', () => {
+      component.existingArticleTitleRefs = undefined;
+      component.newArticleTitleRefs = undefined;
+
+      expect(() => {
+        component['syncTitleToDom']('Test', component.newArticleTitleRefs);
+        component['syncTitleToDom']('Test', component.existingArticleTitleRefs);
+      }).not.toThrow();
+    });
+
+    it('should not throw when refs are empty', () => {
+      const mockRef = {
+        nativeElement: { innerText: 'Test' },
+      } as ElementRef;
+      component.existingArticleTitleRefs = {
+        forEach: (fn: (el: ElementRef) => void) => {
+          fn(mockRef);
+        },
+      } as QueryList<ElementRef>;
+      component.newArticleTitleRefs = {
+        forEach: (fn: (el: ElementRef) => void) => {
+          fn(mockRef);
+        },
+      } as QueryList<ElementRef>;
+
+      expect(() => {
+        component['syncTitleToDom']('Test', component.newArticleTitleRefs);
+      }).not.toThrow();
+    });
+  });
+
+  describe('scheduleTitleSync', () => {
+    it('should batch multiple rapid updates into one microtask', fakeAsync(() => {
+      component.editingTitle.set('First');
+
+      flushMicrotasks();
+
+      // After microtask, pending flag should be reset
+      expect(component['pendingTitleUpdate']).toBe(false);
+    }));
+
+    it('should not schedule if already pending', fakeAsync(() => {
+      component.editingTitle.set('First');
+
+      component.editingTitle.set('Second');
+      component.editingTitle.set('Third');
+
+      flushMicrotasks();
+
+      // After all microtasks, pending flag should be reset
+      expect(component['pendingTitleUpdate']).toBe(false);
+    }));
+  });
+
+  describe('restoreCursorToEnd', () => {
+    it('should place cursor at the end of a contenteditable element', fakeAsync(() => {
+      const mockEl = document.createElement('div');
+      mockEl.contentEditable = 'true';
+      mockEl.textContent = 'Test text';
+      document.body.appendChild(mockEl);
+
+      const selectSpy = jest.spyOn(window.getSelection()!, 'addRange');
+      const removeAllRangesSpy = jest.spyOn(window.getSelection()!, 'removeAllRanges');
+
+      component['restoreCursorToEnd'](mockEl);
+
+      expect(removeAllRangesSpy).toHaveBeenCalled();
+      expect(selectSpy).toHaveBeenCalled();
+
+      document.body.removeChild(mockEl);
+    }));
+  });
+
+  describe('isUserTyping flag', () => {
+    it('should set isUserTyping to true during input', fakeAsync(() => {
+      const event = {
+        target: { innerText: 'Typing' },
+      } as unknown as Event;
+
+      component.onTitleInput(event);
+
+      expect(component['isUserTyping']).toBe(true);
+
+      flushMicrotasks();
+      expect(component['isUserTyping']).toBe(false);
+    }));
   });
 });

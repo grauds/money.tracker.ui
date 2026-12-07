@@ -12,13 +12,10 @@ import {
   ViewChildren,
   QueryList,
   ElementRef,
-  AfterViewInit,
-  DestroyRef,
-  inject,
   ChangeDetectorRef,
   OnDestroy,
 } from '@angular/core';
-import { from, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -34,9 +31,8 @@ import { DomSanitizer } from '@angular/platform-browser';
 // Sub-components
 import { ToolbarFormatEvent, WpToolbarComponent } from './wp-toolbar/wp-toolbar.component';
 import { WpWysiwygEditorComponent } from './wp-wysiwyg-editor/wp-wysiwyg-editor.component';
-import { WpTagSelectorComponent } from './wp-tag-selector/wp-tag-selector.component';
-import { WpCategorySelectorComponent } from './wp-category-selector/wp-category-selector.component';
-import { WpMediaUploaderComponent } from './wp-media-uploader/wp-media-uploader.component';
+import { WpArticleCardComponent } from './wp-article-card/wp-article-card.component';
+import { WpArticleHeaderComponent } from './wp-article-header/wp-article-header.component';
 
 @Component({
   selector: 'app-wordpress-article',
@@ -46,9 +42,8 @@ import { WpMediaUploaderComponent } from './wp-media-uploader/wp-media-uploader.
     FormsModule,
     WpToolbarComponent,
     WpWysiwygEditorComponent,
-    WpTagSelectorComponent,
-    WpCategorySelectorComponent,
-    WpMediaUploaderComponent,
+    WpArticleCardComponent,
+    WpArticleHeaderComponent,
   ],
   templateUrl: './wordpress-article.component.html',
   styleUrl: './wordpress-article.component.sass',
@@ -63,7 +58,6 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChildren('newArticleTitle') newArticleTitleRefs?: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('existingArticleTitle') existingArticleTitleRefs?: QueryList<ElementRef<HTMLElement>>;
 
-  private readonly destroyRef = inject(DestroyRef);
   private pendingTitleUpdate = false;
   private isUserTyping = false;
   private titleSubscription?: Subscription;
@@ -174,36 +168,26 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     );
   }
 
-  // ---- Create ----
+  // ---- Create / Edit / Cancel ----
 
   startCreate(): void {
     if (this.articles().length > 0) return;
-
-    this.errorMessage.set(null);
+    this.resetEditingState();
     this.isCreatingNew.set(true);
-    this.editingArticleId.set(null);
-    this.selectedTagIds.set([]);
-    this.selectedCategoryIds.set([]);
-    this.featuredMediaId.set(undefined);
-    this.featuredImagePreview.set(null);
-    this.editingTitle.set('');
-    this.editingExcerpt.set('');
     this.isEditing.set(true);
 
-    // Sync empty title to DOM after change detection
     requestAnimationFrame(() => {
-      this.syncTitleToDom('', this.newArticleTitleRefs!);
+      this.syncTitleToDom('', this.newArticleTitleRefs);
     });
   }
 
-  // ---- Edit ----
-
   startEdit(article: WordPressArticle): void {
-    this.errorMessage.set(null);
+    this.resetEditingState();
     this.isCreatingNew.set(false);
     this.editingArticleId.set(article.id);
     this.selectedTagIds.set(article.tags || []);
     this.selectedCategoryIds.set(article.categories || []);
+
     const decodedTitle = this.decodeHtml(article.title.rendered);
     this.editingTitle.set(decodedTitle);
     this.editingExcerpt.set(this.decodeHtml(article.excerpt?.rendered || ''));
@@ -215,18 +199,14 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     this.featuredImagePreview.set(article.featuredImageUrl || null);
     this.isEditing.set(true);
 
-    // Attach editor after change detection
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         this.getActiveEditor()?.attachEditor();
-        // Sync title to DOM after change detection
-        this.syncTitleToDom(decodedTitle, this.newArticleTitleRefs!);
-        this.syncTitleToDom(decodedTitle, this.existingArticleTitleRefs!);
+        this.syncTitleToDom(decodedTitle, this.newArticleTitleRefs);
+        this.syncTitleToDom(decodedTitle, this.existingArticleTitleRefs);
       });
     });
   }
-
-  // ---- Cancel ----
 
   cancelEdit(): void {
     this.isEditing.set(false);
@@ -235,6 +215,17 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     this.editingTitle.set('');
     this.editingExcerpt.set('');
     this.errorMessage.set(null);
+  }
+
+  private resetEditingState(): void {
+    this.errorMessage.set(null);
+    this.editingArticleId.set(null);
+    this.selectedTagIds.set([]);
+    this.selectedCategoryIds.set([]);
+    this.featuredMediaId.set(undefined);
+    this.featuredImagePreview.set(null);
+    this.editingTitle.set('');
+    this.editingExcerpt.set('');
   }
 
   // ---- Tags ----
@@ -528,14 +519,6 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  getArticleTagIds(article: WordPressArticle): number[] {
-    return article.tags || [];
-  }
-
-  getArticleCategoryIds(article: WordPressArticle): number[] {
-    return article.categories || [];
-  }
-
   private buildWordpressDateString(dateStr?: string): string {
     const target = (dateStr || new Date().toISOString())
       .split('T')
@@ -565,7 +548,10 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  private syncTitleToDom(title: string, refs: QueryList<ElementRef<HTMLElement>>): void {
+  private syncTitleToDom(
+    title: string,
+    refs: QueryList<ElementRef<HTMLElement>> | undefined,
+  ): void {
     if (!refs || refs.length === 0) return;
     refs.forEach((ref) => {
       const el = ref.nativeElement;
@@ -596,8 +582,8 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     queueMicrotask(() => {
       this.pendingTitleUpdate = false;
       const title = this.editingTitle();
-      this.syncTitleToDom(title, this.newArticleTitleRefs!);
-      this.syncTitleToDom(title, this.existingArticleTitleRefs!);
+      this.syncTitleToDom(title, this.newArticleTitleRefs);
+      this.syncTitleToDom(title, this.existingArticleTitleRefs);
       // Trigger change detection for OnPush strategy (for other bindings)
       this.cdr.markForCheck();
     });

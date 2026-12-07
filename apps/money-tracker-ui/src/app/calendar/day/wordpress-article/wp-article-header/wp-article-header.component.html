@@ -1,0 +1,76 @@
+<header class="article-header">
+  <!-- Title -->
+  <div class="article-title-row">
+    @if (mode === 'edit') {
+      <h2
+        #titleEl
+        class="article-title"
+        contenteditable="true"
+        data-placeholder="Заголовок записи..."
+        (input)="onTitleInput($event)"
+      ></h2>
+    } @else {
+      <h2 class="article-title article-title-view" [innerHTML]="title"></h2>
+    }
+
+    @if (mode === 'view') {
+      <button type="button" class="paper-btn" (click)="edit.emit()">Edit</button>
+    }
+  </div>
+
+  <!-- Excerpt -->
+  @if (mode === 'edit') {
+    <div class="article-excerpt">
+      <textarea
+        class="excerpt-textarea"
+        placeholder="Аннотация (необязательно)..."
+        [value]="editingExcerpt"
+        (input)="onExcerptInput($event)"
+      ></textarea>
+    </div>
+  } @else if (mode === 'view' && excerpt) {
+    <div class="article-excerpt">
+      <span [innerHTML]="excerpt"></span>
+    </div>
+  }
+
+  <!-- Tags -->
+  @if (mode === 'edit') {
+    <app-wp-tag-selector
+      [availableTags]="availableTags"
+      [selectedTagIds]="selectedTagIds"
+      [newTagInput]="newTagInput"
+      [readOnly]="false"
+      (toggleTag)="toggleTag.emit($event)"
+      (createTag)="createTag.emit()"
+      (newTagInputChange)="newTagInputChange.emit($event)"
+    />
+  } @else {
+    <app-wp-tag-selector
+      [availableTags]="availableTags"
+      [selectedTagIds]="tagIds"
+      [newTagInput]="''"
+      [readOnly]="true"
+    />
+  }
+
+  <!-- Categories -->
+  @if (mode === 'edit') {
+    <app-wp-category-selector
+      [availableCategories]="availableCategories"
+      [selectedCategoryIds]="selectedCategoryIds"
+      [newCategoryInput]="newCategoryInput"
+      [readOnly]="false"
+      (toggleCategory)="toggleCategory.emit($event)"
+      (createCategory)="createCategory.emit()"
+      (newCategoryInputChange)="newCategoryInputChange.emit($event)"
+    />
+  } @else {
+    <app-wp-category-selector
+      [availableCategories]="availableCategories"
+      [selectedCategoryIds]="categoryIds"
+      [newCategoryInput]="''"
+      [readOnly]="true"
+    />
+  }
+</header>
