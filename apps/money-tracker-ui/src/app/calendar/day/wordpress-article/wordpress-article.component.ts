@@ -11,7 +11,15 @@ import {
   computed,
   ViewChildren,
   QueryList,
+  ElementRef,
+  AfterViewInit,
+  DestroyRef,
+  inject,
+  ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
+import { from, Subscription } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -46,12 +54,19 @@ import { WpMediaUploaderComponent } from './wp-media-uploader/wp-media-uploader.
   styleUrl: './wordpress-article.component.sass',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WordpressArticleComponent implements OnInit, OnChanges {
+export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
   @Input() wpArticle: WordPressArticle[] = [];
   @Input() date: string | undefined;
   @Output() articleSaved = new EventEmitter<void>();
 
   @ViewChildren(WpWysiwygEditorComponent) wysiwygEditors?: QueryList<WpWysiwygEditorComponent>;
+  @ViewChildren('newArticleTitle') newArticleTitleRefs?: QueryList<ElementRef<HTMLElement>>;
+  @ViewChildren('existingArticleTitle') existingArticleTitleRefs?: QueryList<ElementRef<HTMLElement>>;
+
+  private readonly destroyRef = inject(DestroyRef);
+  private pendingTitleUpdate = false;
+  private isUserTyping = false;
+  private titleSubscription?: Subscription;
 
   private getActiveEditor(): WpWysiwygEditorComponent | undefined {
     if (this.isCreatingNew()) {
@@ -111,11 +126,24 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
   constructor(
     private wordpressService: WordpressService,
     private sanitizer: DomSanitizer,
-  ) {}
+    private cdr: ChangeDetectorRef,
+  ) {
+    // Subscribe to title changes and sync to DOM without Angular re-rendering
+    // Skip sync when user is typing (DOM is already up-to-date)
+    this.titleSubscription = toObservable(this.editingTitle).subscribe(() => {
+      if (!this.isUserTyping) {
+        this.scheduleTitleSync();
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.loadTags();
     this.loadCategories();
+  }
+
+  ngOnDestroy(): void {
+    this.titleSubscription?.unsubscribe();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -161,6 +189,11 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     this.editingTitle.set('');
     this.editingExcerpt.set('');
     this.isEditing.set(true);
+
+    // Sync empty title to DOM after change detection
+    requestAnimationFrame(() => {
+      this.syncTitleToDom('', this.newArticleTitleRefs!);
+    });
   }
 
   // ---- Edit ----
@@ -171,7 +204,8 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     this.editingArticleId.set(article.id);
     this.selectedTagIds.set(article.tags || []);
     this.selectedCategoryIds.set(article.categories || []);
-    this.editingTitle.set(this.decodeHtml(article.title.rendered));
+    const decodedTitle = this.decodeHtml(article.title.rendered);
+    this.editingTitle.set(decodedTitle);
     this.editingExcerpt.set(this.decodeHtml(article.excerpt?.rendered || ''));
 
     const firstMedia = article._embedded?.['wp:featuredmedia']?.find(
@@ -185,6 +219,9 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         this.getActiveEditor()?.attachEditor();
+        // Sync title to DOM after change detection
+        this.syncTitleToDom(decodedTitle, this.newArticleTitleRefs!);
+        this.syncTitleToDom(decodedTitle, this.existingArticleTitleRefs!);
       });
     });
   }
@@ -510,5 +547,59 @@ export class WordpressArticleComponent implements OnInit, OnChanges {
     const txt = document.createElement('textarea');
     txt.innerHTML = html;
     return txt.value;
+  }
+
+  // ---- Title editing (DOM-managed, no Angular re-render inside contenteditable) ----
+
+  onTitleInput(event: Event): void {
+    this.isUserTyping = true;
+    const target = event.target as HTMLElement;
+    const text = target.innerText;
+
+    // Update signal without triggering DOM sync
+    this.editingTitle.set(text);
+
+    // Reset flag after microtask to allow programmatic updates
+    queueMicrotask(() => {
+      this.isUserTyping = false;
+    });
+  }
+
+  private syncTitleToDom(title: string, refs: QueryList<ElementRef<HTMLElement>>): void {
+    if (!refs || refs.length === 0) return;
+    refs.forEach((ref) => {
+      const el = ref.nativeElement;
+      // Only update if the DOM content differs — avoids cursor jump
+      if (el.innerText !== title) {
+        el.innerText = title;
+        // Restore cursor to end after programmatic update
+        this.restoreCursorToEnd(el);
+      }
+    });
+  }
+
+  private restoreCursorToEnd(el: HTMLElement): void {
+    // Place cursor at the end of the contenteditable element
+    const range = document.createRange();
+    const sel = window.getSelection();
+    range.selectNodeContents(el);
+    range.collapse(false); // collapse to end
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+  }
+
+  private scheduleTitleSync(): void {
+    if (this.pendingTitleUpdate) return;
+    this.pendingTitleUpdate = true;
+
+    // Use microtask to batch multiple signal updates
+    queueMicrotask(() => {
+      this.pendingTitleUpdate = false;
+      const title = this.editingTitle();
+      this.syncTitleToDom(title, this.newArticleTitleRefs!);
+      this.syncTitleToDom(title, this.existingArticleTitleRefs!);
+      // Trigger change detection for OnPush strategy (for other bindings)
+      this.cdr.markForCheck();
+    });
   }
 }

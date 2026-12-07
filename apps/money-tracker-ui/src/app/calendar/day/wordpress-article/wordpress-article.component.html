@@ -20,10 +20,11 @@
       <header class="article-header">
         <div class="article-title-row">
           <h2
+            #newArticleTitle
             class="article-title"
             contenteditable="true"
             data-placeholder="Заголовок записи..."
-            (input)="editingTitle.set($any($event.target).innerText)"
+            (input)="onTitleInput($event)"
           ></h2>
         </div>
 
@@ -109,18 +110,17 @@
         <header class="article-header">
           <!-- Title -->
           <div class="article-title-row">
-            <h2
-              class="article-title"
-              [attr.contenteditable]="isArticleBeingEdited(article.id) ? 'true' : 'false'"
-              [attr.data-placeholder]="isArticleBeingEdited(article.id) ? 'Заголовок записи...' : null"
-              (input)="isArticleBeingEdited(article.id) && editingTitle.set($any($event.target).innerText)"
-            >
-              @if (isArticleBeingEdited(article.id)) {
-                {{ editingTitle() }}
-              } @else {
-                <span [innerHTML]="article.title.rendered"></span>
-              }
-            </h2>
+            @if (!isArticleBeingEdited(article.id)) {
+              <h2 class="article-title article-title-view" [innerHTML]="article.title.rendered"></h2>
+            } @else {
+              <h2
+                #existingArticleTitle
+                class="article-title"
+                contenteditable="true"
+                data-placeholder="Заголовок записи..."
+                (input)="onTitleInput($event)"
+              ></h2>
+            }
 
             @if (!isArticleBeingEdited(article.id)) {
               <button type="button" class="paper-btn" (click)="startEdit(article)">
