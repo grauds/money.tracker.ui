@@ -30,7 +30,8 @@ import {
   IncomeItemsService,
   MoneyTypeService,
   WeatherService,
-  WordpressService
+  WordpressService,
+  EnvironmentService,
 } from '@clematis-shared/shared-components';
 import { DomSanitizer, SafeUrl, Title } from '@angular/platform-browser';
 import { ResourceCollection, Sort } from '@lagoshny/ngx-hateoas-client';
@@ -77,6 +78,9 @@ export class DayComponent implements OnInit, OnDestroy {
   weatherData: WeatherObservation | null = null;
   wpArticle: WordPressArticle[] = [];
 
+  protected useImmich = false;
+  protected useWordpress = false;
+
   currentBlobUrl: string | null = null;
   loadedBackgroundImage: string | null = null;
   imageUrl: SafeUrl | null = null;
@@ -92,6 +96,7 @@ export class DayComponent implements OnInit, OnDestroy {
     private weatherService: WeatherService,
     private wordpressService: WordpressService,
     private dayService: DayService,
+    private environmentService: EnvironmentService,
     private sanitizer: DomSanitizer,
     private title: Title,
   ) {
@@ -110,6 +115,8 @@ export class DayComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.useImmich = this.environmentService.getBooleanConfig('useImmich', true);
+    this.useWordpress = this.environmentService.getBooleanConfig('useWordpress', true);
     this.loading = true;
     this.onInit();
   }
@@ -239,12 +246,16 @@ export class DayComponent implements OnInit, OnDestroy {
           ),
         );
 
-      const wpArticle$: Observable<WordPressArticle[]> = this.wordpressService
-        .getArticlesByDay(this.date)
-        .pipe(
-          catchError(() => of([])),
-          defaultIfEmpty([]),
-        );
+      const wpArticle$: Observable<WordPressArticle[]> = this.useWordpress
+        ? this.wordpressService
+            .getArticlesByDay(this.date)
+            .pipe(
+              catchError(() => of([])),
+              defaultIfEmpty([]),
+            )
+        : of([]);
+
+      const immichEnabled = this.useImmich;
 
       return forkJoin({
         weather: weather$,
@@ -266,36 +277,40 @@ export class DayComponent implements OnInit, OnDestroy {
           }
           this.expensesSum = result.expensesSum;
           this.incomeSum = result.incomeSum;
-          this.wpArticle = (result.wpArticle || [])
-            .map(
-            (article: WordPressArticle) => {
-              // Extract the original full-size image URL straight from the embedded payload structure
-              const mediaItem = article._embedded?.['wp:featuredmedia']?.[0];
-              const featuredImageUrl =
-                mediaItem?.media_details?.sizes?.['full']?.source_url ||
-                mediaItem?.source_url ||
-                '';
+          if (this.useWordpress) {
+            this.wpArticle = (result.wpArticle || [])
+              .map(
+              (article: WordPressArticle) => {
+                // Extract the original full-size image URL straight from the embedded payload structure
+                const mediaItem = article._embedded?.['wp:featuredmedia']?.[0];
+                const featuredImageUrl =
+                  mediaItem?.media_details?.sizes?.['full']?.source_url ||
+                  mediaItem?.source_url ||
+                  '';
 
-              return {
-                ...article,
-                featuredImageUrl, // Bound exactly as returned from the API database layer
-                content: {
-                  ...article.content,
-                  safeRendered: this.sanitizer.bypassSecurityTrustHtml(
-                    article.content.rendered,
-                  ),
-                },
-                excerpt: {
-                  ...article.excerpt,
-                  safeRendered: article.excerpt?.rendered
-                    ? this.sanitizer.bypassSecurityTrustHtml(
-                        article.excerpt.rendered,
-                      )
-                    : null,
-                },
-              };
-            },
-          );
+                return {
+                  ...article,
+                  featuredImageUrl, // Bound exactly as returned from the API database layer
+                  content: {
+                    ...article.content,
+                    safeRendered: this.sanitizer.bypassSecurityTrustHtml(
+                      article.content.rendered,
+                    ),
+                  },
+                  excerpt: {
+                    ...article.excerpt,
+                    safeRendered: article.excerpt?.rendered
+                      ? this.sanitizer.bypassSecurityTrustHtml(
+                          article.excerpt.rendered,
+                        )
+                      : null,
+                  },
+                };
+              },
+            );
+          } else {
+            this.wpArticle = [];
+          }
         }),
         switchMap(() => {
           return of(undefined);
@@ -412,6 +427,9 @@ export class DayComponent implements OnInit, OnDestroy {
     this.expensesSum = 0;
     this.weatherData = null;
     this.statsLoading = true;
+    if (!this.useWordpress) {
+      this.wpArticle = [];
+    }
   }
 
   toggleIncome(): void {

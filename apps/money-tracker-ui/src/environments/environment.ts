@@ -14,8 +14,10 @@ export const environment: EnvironmentInterface = {
   weatherUrl: '/weather-api',
   immichUrl: '/immich',
   immichApiKey: '',
+  useImmich: 'true',
   wordpressUrl: '/wordpress',
   wordpressAuthToken: '',
+  useWordpress: 'true',
 };
 
 /*

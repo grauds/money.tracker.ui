@@ -8,6 +8,8 @@ export interface EnvironmentInterface {
   weatherUrl: string;
   immichUrl: string;
   immichApiKey: string;
+  useImmich: string;
   wordpressUrl: string;
   wordpressAuthToken: string;
+  useWordpress: string;
 }

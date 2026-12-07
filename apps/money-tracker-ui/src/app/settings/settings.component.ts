@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { EnvironmentService, EnvironmentInterface } from '@clematis-shared/shared-components';
 
 interface IntegrationConfig {
@@ -29,6 +30,7 @@ interface IntegrationConfig {
     MatCardModule,
     MatIconModule,
     MatSnackBarModule,
+    MatSlideToggleModule,
   ],
 })
 export class SettingsComponent implements OnInit {
@@ -38,6 +40,9 @@ export class SettingsComponent implements OnInit {
 
   settingsForm!: FormGroup;
   saving = false;
+
+  useImmich = false;
+  useWordpress = false;
 
   integrations: IntegrationConfig[] = [
     {
@@ -77,6 +82,20 @@ export class SettingsComponent implements OnInit {
   ngOnInit(): void {
     this.initForm();
     this.loadValues();
+    this.loadToggles();
+  }
+
+  private loadToggles(): void {
+    this.useImmich = this.environmentService.getBooleanConfig('useImmich', true);
+    this.useWordpress = this.environmentService.getBooleanConfig('useWordpress', true);
+  }
+
+  onUseImmichChange(event: MatSlideToggleChange): void {
+    this.useImmich = event.checked;
+  }
+
+  onUseWordpressChange(event: MatSlideToggleChange): void {
+    this.useWordpress = event.checked;
   }
 
   private initForm(): void {
@@ -121,6 +140,10 @@ export class SettingsComponent implements OnInit {
       });
     });
 
+    // Save toggle states
+    config['useImmich'] = this.useImmich ? 'true' : 'false';
+    config['useWordpress'] = this.useWordpress ? 'true' : 'false';
+
     this.environmentService.saveConfigBatch(config);
 
     this.saving = false;
@@ -138,6 +161,11 @@ export class SettingsComponent implements OnInit {
         this.settingsForm.get(field.key)?.setValue('');
       });
     });
+
+    this.useImmich = true;
+    this.useWordpress = true;
+    this.environmentService.saveBooleanConfig('useImmich', true);
+    this.environmentService.saveBooleanConfig('useWordpress', true);
 
     this.snackBar.open('Settings reset', 'Close', {
       duration: 3000,

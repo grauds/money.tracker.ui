@@ -101,6 +101,26 @@ export class EnvironmentService {
   }
 
   /**
+   * Get a boolean config value (defaults to true if not set)
+   */
+  getBooleanConfig(key: 'useImmich' | 'useWordpress', defaultValue: boolean = true): boolean {
+    const stored = this.storageOverrides[key];
+    if (stored !== undefined && stored !== '') {
+      return stored === 'true';
+    }
+    return defaultValue;
+  }
+
+  /**
+   * Save a boolean configuration value to localStorage
+   */
+  saveBooleanConfig(key: 'useImmich' | 'useWordpress', value: boolean): void {
+    const stringValue = value ? 'true' : 'false';
+    this.storageOverrides[key] = stringValue;
+    localStorage.setItem(STORAGE_PREFIX + key, stringValue);
+  }
+
+  /**
    * Check if all integration configs are stored in localStorage
    */
   hasAllIntegrationConfigs(): boolean {
@@ -118,6 +138,8 @@ export class EnvironmentService {
       'wordpressAuthToken',
       'immichUrl',
       'immichApiKey',
+      'useImmich',
+      'useWordpress',
     ];
 
     integrationKeys.forEach(key => {

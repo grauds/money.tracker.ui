@@ -12,7 +12,15 @@
       <mat-card class="integration-card">
         <mat-card-header>
           <mat-icon matCardAvatar>{{ integration.icon }}</mat-icon>
-          <mat-card-title>{{ integration.title }}</mat-card-title>
+          <mat-card-title>
+            {{ integration.title }}
+            <mat-slide-toggle
+              class="toggle-right"
+              [checked]="integration.title === 'WordPress' ? useWordpress : useImmich"
+              (change)="integration.title === 'WordPress' ? onUseWordpressChange($event) : onUseImmichChange($event)"
+            >
+            </mat-slide-toggle>
+          </mat-card-title>
         </mat-card-header>
 
         <mat-card-content class="integration-fields">

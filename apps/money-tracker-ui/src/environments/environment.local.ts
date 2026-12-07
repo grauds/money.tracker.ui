@@ -10,6 +10,8 @@ export const environment: EnvironmentInterface = {
   weatherUrl: 'http://192.168.1.118:18087',
   immichUrl: '/immich',
   immichApiKey: '',
+  useImmich: 'true',
   wordpressUrl: '/wordpress',
   wordpressAuthToken: '',
+  useWordpress: 'true',
 };

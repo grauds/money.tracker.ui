@@ -159,6 +159,10 @@ $border-radius-sm: 12px
   gap: 16px
   align-items: stretch
 
+  // Без WordPress — две колонки: финансы слева, погода справа
+  &.without-wordpress
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr)
+
   // 5. Компактный режим — всё в один столбик
   @media (max-width: 1024px)
     grid-template-columns: minmax(0, 1fr)
@@ -192,6 +196,26 @@ $border-radius-sm: 12px
     background: transparent
 
 .col-sidebar
+  display: flex
+  flex-direction: column
+  gap: 16px
+  min-width: 0
+
+  @media (max-width: 768px)
+    gap: 10px
+
+// Колонка финансов (без WordPress)
+.col-finances
+  display: flex
+  flex-direction: column
+  gap: 16px
+  min-width: 0
+
+  @media (max-width: 768px)
+    gap: 10px
+
+// Колонка погоды (без WordPress)
+.col-weather
   display: flex
   flex-direction: column
   gap: 16px

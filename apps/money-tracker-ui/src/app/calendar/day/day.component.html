@@ -160,8 +160,9 @@
     <!-- Основной полупрозрачный контейнер в стиле Dashboard -->
     <main class="dashboard-card">
       <!-- 3. Широкий режим: WordPress слева на всю высоту, справа всё остальное в столбик -->
-      <div class="day-main-grid">
-        <!-- Левая колонка: WordPress на всю высоту -->
+      <div class="day-main-grid" [class.without-wordpress]="!useWordpress">
+        <!-- С WordPress: левая колонка — WordPress, правая — погода + финансы -->
+        @if (useWordpress) {
         <section class="col-wordpress">
           <app-wordpress-article
             [wpArticle]="wpArticle"
@@ -364,8 +365,209 @@
             </div>
           }
         </aside>
+        }
+        <!-- Без WordPress: левая колонка — финансы, правая — погода -->
+        @else {
+        <section class="col-finances">
+          @if (expensesSum || incomeSum) {
+            <div class="sidebar-panel">
+              <div class="panel-header">
+                <lib-newspaper-header
+                  [title]="'Financial Summary'"
+                >
+                </lib-newspaper-header>
+              </div>
+              <div class="panel-body">
+                <lib-entity-balance-info
+                  [loading]="loading"
+                  [statsLoading]="statsLoading"
+                  [expensesSum]="expensesSum ?? 0"
+                  [incomeSum]="incomeSum ?? 0"
+                  [currency]="currency"
+                ></lib-entity-balance-info>
+              </div>
+            </div>
+          }
+
+          @if (incomeSum !== undefined) {
+            <div class="sidebar-panel collapsible-panel">
+              <div class="panel-header panel-header-toggle" (click)="(incomeSum ?? 0) > 0 && toggleIncome()">
+                <lib-newspaper-header
+                  [title]="'Income'"
+                >
+                </lib-newspaper-header>
+                @if ((incomeSum ?? 0) > 0) {
+                  <span class="toggle-icon" [class.expanded]="!incomeCollapsed">&#9654;</span>
+                }
+              </div>
+              <div class="panel-body table-scroll panel-body-collapsible" [class.collapsed]="incomeCollapsed && (incomeSum ?? 0) > 0">
+                @if ((incomeSum ?? 0) > 0) {
+                  <app-entity-list
+                    [tableTemplate]="incomeTable"
+                    [searchServiceOverride]="incomeService"
+                    [searchRequest]="{
+                    queryArguments: getQueryArguments(),
+                    queryName: getQueryName()
+                  }"
+                    [sort]="getSort()"
+                    [cookieStateKey]="'day-income'"
+                    [updateRouterState]="false"
+                  >
+                  </app-entity-list>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="sidebar-panel collapsible-panel" [class.no-data]="(incomeSum ?? 0) <= 0">
+              <div class="panel-header panel-header-toggle" (click)="(incomeSum ?? 0) > 0 && toggleIncome()">
+                <lib-newspaper-header
+                  [title]="'Income'"
+                >
+                </lib-newspaper-header>
+                @if ((incomeSum ?? 0) > 0) {
+                  <span class="toggle-icon" [class.expanded]="!incomeCollapsed">&#9654;</span>
+                }
+              </div>
+              <div class="panel-body table-scroll panel-body-collapsible" [class.collapsed]="incomeCollapsed && (incomeSum ?? 0) > 0">
+                <div class="skeleton-panel">
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (expensesSum !== undefined) {
+            <div class="sidebar-panel collapsible-panel">
+              <div class="panel-header panel-header-toggle" (click)="(expensesSum ?? 0) > 0 && toggleExpenses()">
+                <lib-newspaper-header
+                  [title]="'Expenses'"
+                >
+                </lib-newspaper-header>
+                @if ((expensesSum ?? 0) > 0) {
+                  <span class="toggle-icon" [class.expanded]="!expensesCollapsed">&#9654;</span>
+                }
+              </div>
+              <div class="panel-body table-scroll panel-body-collapsible" [class.collapsed]="expensesCollapsed && (expensesSum ?? 0) > 0">
+                @if ((expensesSum ?? 0) > 0) {
+                  <app-entity-list
+                    [tableTemplate]="expensesTable"
+                    [searchServiceOverride]="expensesService"
+                    [searchRequest]="{
+                      queryArguments: getQueryArguments(),
+                      queryName: getQueryName()
+                    }"
+                    [sort]="getSort()"
+                    [cookieStateKey]="'day-expenses'"
+                    [updateRouterState]="false"
+                  >
+                  </app-entity-list>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="sidebar-panel collapsible-panel" [class.no-data]="(expensesSum ?? 0) <= 0">
+              <div class="panel-header panel-header-toggle" (click)="(expensesSum ?? 0) > 0 && toggleExpenses()">
+                <lib-newspaper-header
+                  [title]="'Expenses'"
+                >
+                </lib-newspaper-header>
+                @if ((expensesSum ?? 0) > 0) {
+                  <span class="toggle-icon" [class.expanded]="!expensesCollapsed">&#9654;</span>
+                }
+              </div>
+              <div class="panel-body table-scroll panel-body-collapsible" [class.collapsed]="expensesCollapsed && (expensesSum ?? 0) > 0">
+                <div class="skeleton-panel">
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="width: 60px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="width: 60px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                  <div class="skeleton-row">
+                    <div class="skeleton-cell" style="flex: 2;"></div>
+                    <div class="skeleton-cell" style="width: 100px;"></div>
+                    <div class="skeleton-cell" style="width: 60px;"></div>
+                    <div class="skeleton-cell" style="flex: 1.5;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </section>
+
+        <section class="col-weather">
+          @if (weatherData != null && !statsLoading) {
+            <div class="sidebar-panel">
+              <div class="panel-header">
+                <lib-newspaper-header
+                  [title]="'Weather'"
+                  [subtitle]="'From the history of observations'"
+                >
+                </lib-newspaper-header>
+              </div>
+              <div class="panel-body">
+                <app-weather-dashboard-panel [weatherData]="weatherData">
+                </app-weather-dashboard-panel>
+              </div>
+            </div>
+          } @else {
+            <div class="sidebar-panel">
+              <div class="panel-header">
+                <lib-newspaper-header
+                  [title]="'Weather'"
+                  [subtitle]="'From the history of observations'"
+                >
+                </lib-newspaper-header>
+              </div>
+              @if (statsLoading) {
+                <div class="panel-body">
+                  <div class="skeleton-panel">
+                    <div class="skeleton-row">
+                      <div class="skeleton-cell" style="width: 60px; height: 40px;"></div>
+                      <div class="skeleton-cell" style="flex: 1;"></div>
+                    </div>
+                    <div class="skeleton-row">
+                      <div class="skeleton-cell" style="width: 80px;"></div>
+                      <div class="skeleton-cell" style="width: 80px;"></div>
+                      <div class="skeleton-cell" style="width: 80px;"></div>
+                    </div>
+                    <div class="skeleton-row">
+                      <div class="skeleton-cell" style="flex: 1;"></div>
+                    </div>
+                  </div>
+                </div>
+              } @else {
+                <div class="panel-body">
+                  <div class="no-observations">No observations for today</div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+        }
       </div>
 
+      @if (useImmich) {
       <section class="immich-full-strip sidebar-panel">
         <div class="panel-header">
           <lib-newspaper-header
@@ -378,6 +580,7 @@
           <app-photo-gallery [date]="date"></app-photo-gallery>
         </div>
       </section>
+      }
     </main>
   </div>
 
