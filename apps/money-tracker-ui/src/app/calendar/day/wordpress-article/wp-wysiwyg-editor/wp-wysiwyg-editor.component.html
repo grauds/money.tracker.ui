@@ -2,8 +2,8 @@
   #editorArea
   class="wp-body wysiwyg-blocks-container"
   contenteditable="true"
-  (mousedown)="editor.handleMouseDown($event)"
-  (keydown)="editor.handleKeyDown($event)"
+  (mousedown)="handleMouseDown($event)"
+  (keydown)="handleKeyDown($event)"
   (paste)="handlePaste($event)"
   data-placeholder="Write today's diary entry..."
 ></div>

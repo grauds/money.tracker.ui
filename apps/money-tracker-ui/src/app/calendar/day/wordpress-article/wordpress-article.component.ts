@@ -326,6 +326,14 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     this.selectedMedia.set(editor?.selectedMedia ?? null);
   }
 
+  handleInlineImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input?.files?.[0];
+    if (!file) return;
+    input.value = '';
+    this.uploadAndInsertInlineImage(file);
+  }
+
   handleInlineImagePasted(event: ClipboardEvent): void {
     const items = event.clipboardData?.items;
     if (!items) return;
@@ -350,18 +358,24 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     const editor = this.getActiveEditor();
     if (!editor) return;
     const selected = editor.getSelectedMedia();
-    if (selected) {
-      const mediaId = selected.getAttribute('data-media-id');
-      if (mediaId) {
-        this.wordpressService.deleteMedia(parseInt(mediaId, 10)).subscribe({
-          next: () => {
-            editor.triggerRemoveSelectedMedia();
-          },
-          error: () => this.errorMessage.set('Failed to delete image.'),
-        });
-      } else {
-        editor.triggerRemoveSelectedMedia();
-      }
+    if (!selected) return;
+
+    const mediaId = selected.getAttribute('data-media-id');
+    const deleteImage = () => {
+      editor.triggerRemoveSelectedMedia();
+      this.syncSelectedMedia();
+    };
+
+    if (mediaId) {
+      this.wordpressService.deleteMedia(parseInt(mediaId, 10)).subscribe({
+        next: deleteImage,
+        error: () => {
+          this.errorMessage.set('Failed to delete image.');
+          deleteImage();
+        },
+      });
+    } else {
+      deleteImage();
     }
   }
 

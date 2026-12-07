@@ -41,6 +41,7 @@
         [_isCreatingNew]="true"
         [_articleId]="null"
         (inlineImagePasted)="handleInlineImagePasted($event)"
+        (selectedMediaChange)="syncSelectedMedia()"
         (format)="handleFormat($event)"
         (removeSelectedMedia)="handleRemoveSelectedMedia()"
       />
@@ -50,6 +51,7 @@
         [isUploading]="isUploading()"
         [selectedMedia]="selectedMedia()"
         (format)="handleFormat($event)"
+        (inlineImageSelected)="handleInlineImageSelected($event)"
         (save)="handleSave()"
         (cancel)="handleCancel()"
         (removeSelectedMedia)="handleRemoveSelectedMedia(); syncSelectedMedia()"
@@ -99,6 +101,7 @@
             [_isCreatingNew]="false"
             [_articleId]="article.id"
             (inlineImagePasted)="handleInlineImagePasted($event)"
+            (selectedMediaChange)="syncSelectedMedia()"
             (format)="handleFormat($event)"
             (removeSelectedMedia)="handleRemoveSelectedMedia()"
           />
@@ -108,6 +111,7 @@
             [isUploading]="isUploading()"
             [selectedMedia]="selectedMedia()"
             (format)="handleFormat($event)"
+            (inlineImageSelected)="handleInlineImageSelected($event)"
             (save)="handleSave()"
             (cancel)="handleCancel()"
             (removeSelectedMedia)="handleRemoveSelectedMedia(); syncSelectedMedia()"

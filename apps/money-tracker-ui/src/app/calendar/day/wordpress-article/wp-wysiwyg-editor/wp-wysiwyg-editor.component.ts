@@ -70,6 +70,11 @@ export class WpWysiwygEditorComponent implements AfterViewInit, OnChanges {
     this.editor.execFormat(event.command, event.value);
   }
 
+  handleMouseDown(event: Event): void {
+    this.editor.handleMouseDown(event as MouseEvent);
+    this.selectedMediaChange.emit(this.editor.selectedMedia());
+  }
+
   getSelectedMedia(): HTMLElement | null {
     return this.editor.selectedMedia();
   }
@@ -97,5 +102,14 @@ export class WpWysiwygEditorComponent implements AfterViewInit, OnChanges {
 
   handleRemoveSelectedMedia(): void {
     this.removeSelectedMedia.emit();
+  }
+
+  handleKeyDown(event: KeyboardEvent): void {
+    const wasSelected = this.editor.selectedMedia() !== null;
+    this.editor.handleKeyDown(event);
+    // Emit selection change if something was selected and now removed
+    if (wasSelected && !this.editor.selectedMedia()) {
+      this.selectedMediaChange.emit(null);
+    }
   }
 }

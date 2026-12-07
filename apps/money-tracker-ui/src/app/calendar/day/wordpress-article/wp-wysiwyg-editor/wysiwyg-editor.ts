@@ -27,6 +27,7 @@ export class WysiwygEditor {
       figure.setAttribute('contenteditable', 'false');
       figure.querySelector('img')?.setAttribute('draggable', 'false');
       this.ensureFigcaption(figure);
+      this.attachFigureEvents(figure);
     });
   }
 
@@ -186,6 +187,7 @@ export class WysiwygEditor {
     }
 
     this.selectMedia(figure);
+    this.attachFigureEvents(figure);
     caption.focus();
   }
 
@@ -234,6 +236,18 @@ export class WysiwygEditor {
     caption.setAttribute('contenteditable', 'true');
     caption.setAttribute('data-placeholder', 'Add a caption...');
     return caption;
+  }
+
+  private attachFigureEvents(figure: HTMLElement): void {
+    figure.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (
+        (event.key === 'Backspace' || event.key === 'Delete') &&
+        this.selectedMedia() === figure
+      ) {
+        event.preventDefault();
+        this.removeSelectedMedia();
+      }
+    });
   }
 
   private moveCursorAfterFigure(figure: HTMLElement | null): void {
