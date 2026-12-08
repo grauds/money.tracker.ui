@@ -202,13 +202,6 @@ export class WpWysiwygEditorComponent implements AfterViewInit, OnChanges {
    * @param event - The keyboard event.
    */
   handleKeyDown(event: KeyboardEvent): void {
-    const target = event.target as HTMLElement;
-    const caption = target.closest('figcaption');
-    // Allow normal editing in figcaption - don't interfere
-    if (caption) {
-      return;
-    }
-
     const wasSelected = this.editor.selectedMedia() !== null;
     this.editor.handleKeyDown(event);
     // Emit selection change if something was selected and now removed

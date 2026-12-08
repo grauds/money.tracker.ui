@@ -54,7 +54,6 @@ export class WysiwygEditor {
       figure.setAttribute('contenteditable', 'false');
       figure.querySelector('img')?.setAttribute('draggable', 'false');
       this.ensureFigcaption(figure);
-      this.attachFigureEvents(figure);
     });
 
     // Block backspace/delete on root when cursor is right after a figure
@@ -181,7 +180,7 @@ export class WysiwygEditor {
 
   /**
    * Handles keyboard events inside the editor.
-   * - Inside figcaption: Enter moves cursor after the figure, Backspace/Delete handled by figure.
+   * - Inside figcaption: Enter moves cursor after the figure; deletion edits text normally.
    * - With selected media: Backspace/Delete removes the selected figure.
    * - General: Enter creates a new paragraph (Shift+Enter inserts a line break).
    *
@@ -197,7 +196,6 @@ export class WysiwygEditor {
         event.preventDefault();
         this.moveCursorAfterFigure(activeCaption.closest('figure'));
       }
-      // Backspace/Delete inside figcaption is handled by figure's keydown listener
       return;
     }
 
@@ -283,7 +281,6 @@ export class WysiwygEditor {
     }
 
     this.selectMedia(figure);
-    this.attachFigureEvents(figure);
     caption.focus();
   }
 
@@ -372,24 +369,6 @@ export class WysiwygEditor {
     return caption;
   }
 
-  /**
-   * Attaches keyboard event listeners to a figure element.
-   * Allows Delete/Backspace only when figure is selected.
-   *
-   * @param figure - The figure element to attach events to.
-   */
-  private attachFigureEvents(figure: HTMLElement): void {
-    figure.addEventListener('keydown', (event: KeyboardEvent) => {
-      // Allow Delete/Backspace only when figure is selected
-      if (
-        (event.key === 'Backspace' || event.key === 'Delete') &&
-        this.selectedMedia() === figure
-      ) {
-        event.preventDefault();
-        this.removeSelectedMedia();
-      }
-    });
-  }
 
   /**
    * Moves the cursor to the beginning of the next sibling block after a figure.

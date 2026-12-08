@@ -34,6 +34,7 @@ import { WpWysiwygEditorComponent } from './wp-wysiwyg-editor/wp-wysiwyg-editor.
 import { WpArticleCardComponent } from './wp-article-card/wp-article-card.component';
 import { WpArticleHeaderComponent } from './wp-article-header/wp-article-header.component';
 
+/** Coordinates article editing, WordPress media and taxonomy operations, and the day view. */
 @Component({
   selector: 'app-wordpress-article',
   standalone: true,
@@ -62,6 +63,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
   private isUserTyping = false;
   private titleSubscription?: Subscription;
 
+  /** Finds the editor for the current create or edit session, if it is rendered. */
   private getActiveEditor(): WpWysiwygEditorComponent | undefined {
     if (this.isCreatingNew()) {
       return this.wysiwygEditors?.toArray().find(
@@ -170,6 +172,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
 
   // ---- Create / Edit / Cancel ----
 
+  /** Starts a new entry only when the day has no articles. */
   startCreate(): void {
     if (this.articles().length > 0) return;
     this.resetEditingState();
@@ -181,6 +184,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  /** Loads an article into editing state and attaches its editor after rendering. */
   startEdit(article: WordPressArticle): void {
     this.resetEditingState();
     this.isCreatingNew.set(false);
@@ -192,9 +196,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     this.editingTitle.set(decodedTitle);
     this.editingExcerpt.set(this.decodeHtml(article.excerpt?.rendered || ''));
 
-    const firstMedia = article._embedded?.['wp:featuredmedia']?.find(
-      () => true,
-    );
+    const firstMedia = article._embedded?.['wp:featuredmedia']?.[0];
     this.featuredMediaId.set(article.featured_media || firstMedia?.id);
     this.featuredImagePreview.set(article.featuredImageUrl || null);
     this.isEditing.set(true);
@@ -240,6 +242,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     this.newTagInput.set('');
   }
 
+  /** Selects a matching tag or creates and selects a new one. */
   addOrCreateTag(): void {
     const rawName = this.newTagInput().trim();
     if (!rawName) return;
@@ -278,6 +281,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     this.newCategoryInput.set('');
   }
 
+  /** Selects a matching category or creates and selects a new one. */
   addOrCreateCategory(): void {
     const rawName = this.newCategoryInput().trim();
     if (!rawName) return;
@@ -354,6 +358,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     this.uploadAndInsertInlineImage(file);
   }
 
+  /** Removes the selected image locally even if deleting its remote media fails. */
   handleRemoveSelectedMedia(): void {
     const editor = this.getActiveEditor();
     if (!editor) return;
@@ -413,6 +418,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
 
   // ---- Inline image upload helper ----
 
+  /** Uploads an inline image and uses it as the cover when none is selected. */
   private uploadAndInsertInlineImage(file: File): void {
     this.isUploading.set(true);
     this.wordpressService
@@ -438,8 +444,9 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
 
   // ---- Save ----
 
+  /** Validates and publishes the current entry, then refreshes the day on success. */
   saveArticle(): void {
-    const rawTitle = this.editingTitle().trim() || '';
+    const rawTitle = this.editingTitle().trim();
     const htmlContent = this.getActiveEditor()?.getCleanHtml() || '';
     const excerpt = this.editingExcerpt().trim();
 
@@ -465,35 +472,27 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
 
     const id = this.editingArticleId();
 
-    if (id) {
-      this.wordpressService.updateArticle(id, payload).subscribe({
-        next: () => {
-          this.isSaving.set(false);
-          this.cancelEdit();
-          this.reFetchArticles();
-        },
-        error: () => {
-          this.isSaving.set(false);
-          this.errorMessage.set('Failed to update entry.');
-        },
-      });
-    } else {
+    if (!id) {
       payload.date = this.buildWordpressDateString(this.date);
-
-      this.wordpressService.createArticle(payload).subscribe({
-        next: () => {
-          this.isSaving.set(false);
-          this.cancelEdit();
-          this.reFetchArticles();
-        },
-        error: () => {
-          this.isSaving.set(false);
-          this.errorMessage.set('Failed to create entry.');
-        },
-      });
     }
+
+    const request = id
+      ? this.wordpressService.updateArticle(id, payload)
+      : this.wordpressService.createArticle(payload);
+    request.subscribe({
+      next: () => {
+        this.isSaving.set(false);
+        this.cancelEdit();
+        this.reFetchArticles();
+      },
+      error: () => {
+        this.isSaving.set(false);
+        this.errorMessage.set(id ? 'Failed to update entry.' : 'Failed to create entry.');
+      },
+    });
   }
 
+  /** Refreshes the current day and prepares its rendered content for display. */
   private reFetchArticles(): void {
     if (!this.date) return;
 
@@ -533,10 +532,9 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  /** Uses noon on the supplied day, or on today's UTC date when none is supplied. */
   private buildWordpressDateString(dateStr?: string): string {
-    const target = (dateStr || new Date().toISOString())
-      .split('T')
-      .find(() => true);
+    const target = (dateStr || new Date().toISOString()).split('T')[0];
     return `${target}T12:00:00`;
   }
 
@@ -548,6 +546,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
 
   // ---- Title editing (DOM-managed, no Angular re-render inside contenteditable) ----
 
+  /** Records contenteditable input without immediately rewriting the title DOM. */
   onTitleInput(event: Event): void {
     this.isUserTyping = true;
     const target = event.target as HTMLElement;
@@ -588,6 +587,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     sel?.addRange(range);
   }
 
+  /** Batches programmatic title changes and marks the OnPush view for checking. */
   private scheduleTitleSync(): void {
     if (this.pendingTitleUpdate) return;
     this.pendingTitleUpdate = true;
