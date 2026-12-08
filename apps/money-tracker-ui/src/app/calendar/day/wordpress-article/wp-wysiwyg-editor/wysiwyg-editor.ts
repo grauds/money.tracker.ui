@@ -49,12 +49,27 @@ export class WysiwygEditor {
       div.replaceWith(p);
     });
 
+    this.root.querySelectorAll(':scope > p').forEach((paragraph) => {
+      if (!paragraph.textContent?.trim() && !paragraph.querySelector(':not(br)')) {
+        paragraph.remove();
+      }
+    });
+    if (!this.root.innerHTML.trim()) {
+      this.root.innerHTML = '<p><br></p>';
+    }
+
     // Ensure every figure has an editable figcaption in edit mode
     this.root.querySelectorAll('figure').forEach((figure) => {
       figure.setAttribute('contenteditable', 'false');
       figure.querySelector('img')?.setAttribute('draggable', 'false');
       this.ensureFigcaption(figure);
     });
+
+    if (this.root.lastElementChild?.tagName === 'FIGURE') {
+      const paragraph = document.createElement('p');
+      paragraph.innerHTML = '<br>';
+      this.root.appendChild(paragraph);
+    }
 
     // Block backspace/delete on root when cursor is right after a figure
     this.root.addEventListener('keydown', (event: KeyboardEvent) => {
@@ -146,7 +161,7 @@ export class WysiwygEditor {
 
   /**
    * Handles mouse down events to manage figure/image selection.
-   * Clicking a figure or its figcaption selects the figure.
+   * Clicking a figure selects it; clicking its caption allows text editing.
    * Clicking elsewhere clears selection.
    *
    * @param event - The mouse down event.
@@ -157,12 +172,8 @@ export class WysiwygEditor {
     const target = event.target as HTMLElement;
     const caption = target.closest('figcaption') as HTMLElement | null;
 
-    // Allow normal text cursor placement inside figcaption while selecting its figure
     if (caption && this.root.contains(caption)) {
-      const parentFigure = caption.closest('figure') as HTMLElement | null;
-      if (parentFigure) {
-        this.selectMedia(parentFigure);
-      }
+      this.clearSelection();
       return;
     }
 
@@ -172,6 +183,7 @@ export class WysiwygEditor {
 
     if (mediaTarget && this.root.contains(mediaTarget)) {
       event.preventDefault();
+      this.root.focus({ preventScroll: true });
       this.selectMedia(mediaTarget);
     } else {
       this.clearSelection();
@@ -196,6 +208,13 @@ export class WysiwygEditor {
         event.preventDefault();
         this.moveCursorAfterFigure(activeCaption.closest('figure'));
       }
+      return;
+    }
+
+    if (event.key === 'Enter' && !event.shiftKey && this.selectedMedia()) {
+      event.preventDefault();
+      this.moveCursorAfterFigure(this.selectedMedia());
+      this.clearSelection();
       return;
     }
 
@@ -231,8 +250,7 @@ export class WysiwygEditor {
   /**
    * Inserts an image at the saved cursor position (or at the end of the editor).
    * Creates a WordPress-compatible <figure class="wp-block-image"> with an
-   * <img> and an editable <figcaption>. The inserted figure is automatically
-   * selected and the caption is focused.
+   * <img> and an editable <figcaption>, which is focused for editing.
    *
    * @param url - The image source URL.
    * @param alt - The image alt text.
@@ -280,7 +298,7 @@ export class WysiwygEditor {
       this.root.appendChild(nextParagraph);
     }
 
-    this.selectMedia(figure);
+    this.clearSelection();
     caption.focus();
   }
 
@@ -386,12 +404,13 @@ export class WysiwygEditor {
     if (!figure || !this.root) return;
 
     let nextBlock = figure.nextElementSibling as HTMLElement | null;
-    if (!nextBlock) {
+    if (!nextBlock || nextBlock.tagName === 'FIGURE' || nextBlock.getAttribute('contenteditable') === 'false') {
       nextBlock = document.createElement('p');
       nextBlock.innerHTML = '<br>';
       figure.after(nextBlock);
     }
 
+    this.root.focus({ preventScroll: true });
     const selection = window.getSelection();
     if (!selection) return;
 

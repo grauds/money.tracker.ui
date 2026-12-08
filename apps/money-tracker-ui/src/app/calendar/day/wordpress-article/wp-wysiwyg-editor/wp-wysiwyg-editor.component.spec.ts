@@ -23,6 +23,24 @@ describe('WpWysiwygEditorComponent', () => {
     expect(component.editor).toBeTruthy();
   });
 
+  it('removes empty top-level paragraphs when opening a post while preserving content', () => {
+    const root = fixture.nativeElement.querySelector('.wp-body') as HTMLElement;
+    component.editor.attach(root, '<p> </p><p><br></p><p>&nbsp;</p><div><br></div><p>Text<br>more</p><p><img src="image.jpg"></p><figure><img src="photo.jpg"><figcaption>Caption</figcaption></figure><blockquote><p><br></p></blockquote>');
+
+    expect(root.querySelectorAll(':scope > p')).toHaveLength(2);
+    expect(root.querySelector(':scope > p')?.innerHTML).toBe('Text<br>more');
+    expect(root.querySelector('p img')).not.toBeNull();
+    expect(root.querySelector('figure figcaption')?.textContent).toBe('Caption');
+    expect(root.querySelector('blockquote p')).not.toBeNull();
+  });
+
+  it('provides an editable paragraph when a post contains only empty paragraphs', () => {
+    const root = fixture.nativeElement.querySelector('.wp-body') as HTMLElement;
+    component.editor.attach(root, '<p> </p><p><br></p><p>&nbsp;</p>');
+
+    expect(root.innerHTML).toBe('<p><br></p>');
+  });
+
   it('omits empty editing paragraphs from saved HTML without removing media', () => {
     const root = fixture.nativeElement.querySelector('.wp-body') as HTMLElement;
     component.editor.attach(root, '<p> </p><p><br></p><p>&nbsp;</p><p>Text</p><p><img src="image.jpg"></p><figure><img src="photo.jpg"></figure>');
