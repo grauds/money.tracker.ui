@@ -1,8 +1,8 @@
 <article class="diary-article" [class.is-editing-mode]="isEditing">
   <!-- Cover image -->
-  @if (isEditing && !isCreatingNew) {
+  @if (isEditing) {
     <app-wp-media-uploader
-      [postId]="articleId"
+      [postId]="isCreatingNew ? null : articleId"
       [date]="date"
       [isUploading]="isUploading"
       [featuredMediaId]="featuredMediaId"
@@ -11,7 +11,7 @@
       (featuredImageRemoved)="featuredImageRemoved.emit()"
       (featuredImagePasted)="featuredImagePasted.emit($event)"
     />
-  } @else if (!isEditing && featuredImageUrl) {
+  } @else if (featuredImageUrl) {
     <div class="wp-featured-media">
       <img
         [src]="featuredImageUrl"

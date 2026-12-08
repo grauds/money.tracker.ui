@@ -123,6 +123,8 @@
             [excerpt]="article.excerpt?.safeRendered"
             [tagIds]="article.tags || []"
             [categoryIds]="article.categories || []"
+            [availableTags]="availableTags()"
+            [availableCategories]="availableCategories()"
             (edit)="startEdit(article)"
           />
 
