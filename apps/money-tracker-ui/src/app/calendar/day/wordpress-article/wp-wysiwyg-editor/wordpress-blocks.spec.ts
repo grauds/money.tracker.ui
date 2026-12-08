@@ -31,4 +31,21 @@ describe('WordPress block serialization', () => {
     const html = '<figure class="gallery"><img src="a.jpg"><img src="b.jpg"></figure>';
     expect(toWordPressBlocks(html)).toBe(`<!-- wp:html -->\n${html}\n<!-- /wp:html -->`);
   });
+
+  it('uses the default heading level and retains non-element content as HTML', () => {
+    expect(toWordPressBlocks(' \n<h2>Title</h2>plain<!-- note -->')).toBe(
+      '<!-- wp:heading -->\n<h2>Title</h2>\n<!-- /wp:heading -->\n\n' +
+      '<!-- wp:html -->\nplain\n<!-- /wp:html -->\n\n' +
+      '<!-- wp:html -->\n<!-- note -->\n<!-- /wp:html -->',
+    );
+  });
+
+  it('centers images without inventing an invalid media id', () => {
+    const result = toWordPressBlocks('<figure data-media-id="invalid" class="alignleft"><img src="photo.jpg" draggable="true"><figcaption data-placeholder="Caption">Text</figcaption></figure>');
+    expect(result).toContain('<!-- wp:image {"align":"center"} -->');
+    expect(result).toContain('class="wp-block-image aligncenter"');
+    expect(result).not.toContain('data-media-id');
+    expect(result).not.toContain('draggable');
+    expect(result).not.toContain('data-placeholder');
+  });
 });

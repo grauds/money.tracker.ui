@@ -49,11 +49,7 @@ export class WysiwygEditor {
       div.replaceWith(p);
     });
 
-    this.root.querySelectorAll(':scope > p').forEach((paragraph) => {
-      if (!paragraph.textContent?.trim() && !paragraph.querySelector(':not(br)')) {
-        paragraph.remove();
-      }
-    });
+    this.removeEmptyParagraphs(this.root, ':scope > p');
     if (!this.root.innerHTML.trim()) {
       this.root.innerHTML = '<p><br></p>';
     }
@@ -66,29 +62,12 @@ export class WysiwygEditor {
     });
 
     if (this.root.lastElementChild?.tagName === 'FIGURE') {
-      const paragraph = document.createElement('p');
-      paragraph.innerHTML = '<br>';
-      this.root.appendChild(paragraph);
+      this.root.appendChild(this.createEmptyParagraph());
     }
 
     // Block backspace/delete on root when cursor is right after a figure
     this.root.addEventListener('keydown', (event: KeyboardEvent) => {
-      if (event.key === 'Backspace' || event.key === 'Delete') {
-        const selection = window.getSelection();
-        if (selection && selection.rangeCount > 0) {
-          const range = selection.getRangeAt(0);
-          const container = range.startContainer;
-          if (container instanceof Node) {
-            const prevSibling = container.previousSibling;
-            if (prevSibling instanceof HTMLElement && prevSibling.tagName === 'FIGURE') {
-              const textContent = container.textContent || '';
-              if (textContent === '') {
-                event.preventDefault();
-              }
-            }
-          }
-        }
-      }
+      this.protectPreviousFigure(event);
     });
   }
 
@@ -274,10 +253,9 @@ export class WysiwygEditor {
 
     const caption = this.ensureFigcaption(figure);
 
-    const nextParagraph = document.createElement('p');
-    nextParagraph.innerHTML = '<br>';
+    const nextParagraph = this.createEmptyParagraph();
 
-    // Add invisible protector BEFORE figure to prevent browser from deleting it
+    // Add an invisible protector to prevent the browser from deleting the figure
     const protector = document.createElement('span');
     protector.setAttribute('data-figure-protect', 'true');
     protector.style.cssText = 'display:inline-block;width:0;height:0;pointer-events:none;';
@@ -349,7 +327,9 @@ export class WysiwygEditor {
       .forEach((el) => el.removeAttribute('contenteditable'));
 
     // Strip internal protectors used for cursor protection
-    clone.querySelectorAll('[data-figure-protect]').forEach((el) => el.remove());
+    clone.querySelectorAll('[data-figure-protect]').forEach(
+      (el) => el.remove()
+    );
 
     // Strip empty figcaptions so unused captions are not saved to WordPress
     clone.querySelectorAll('figcaption').forEach((cap) => {
@@ -358,13 +338,43 @@ export class WysiwygEditor {
       }
     });
 
-    clone.querySelectorAll('p').forEach((paragraph) => {
-      if (!paragraph.textContent?.trim() && !paragraph.querySelector(':not(br)')) {
+    this.removeEmptyParagraphs(clone, 'p');
+
+    return clone.innerHTML.trim();
+  }
+
+  private removeEmptyParagraphs(container: HTMLElement, selector: string): void {
+    container.querySelectorAll(selector).forEach((paragraph) => {
+      if (!paragraph.textContent?.trim()
+        && !paragraph.querySelector(':not(br)')
+      ) {
         paragraph.remove();
       }
     });
+  }
 
-    return clone.innerHTML.trim();
+  private createEmptyParagraph(): HTMLParagraphElement {
+    const paragraph = document.createElement('p');
+    paragraph.innerHTML = '<br>';
+    return paragraph;
+  }
+
+  private protectPreviousFigure(event: KeyboardEvent): void {
+    if (event.key !== 'Backspace' && event.key !== 'Delete') return;
+
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return;
+
+    const container = selection.getRangeAt(0).startContainer;
+    const previous = container.previousSibling;
+    if (
+      container instanceof Node &&
+      previous instanceof HTMLElement &&
+      previous.tagName === 'FIGURE' &&
+      (container.textContent || '') === ''
+    ) {
+      event.preventDefault();
+    }
   }
 
   /**
@@ -405,8 +415,7 @@ export class WysiwygEditor {
 
     let nextBlock = figure.nextElementSibling as HTMLElement | null;
     if (!nextBlock || nextBlock.tagName === 'FIGURE' || nextBlock.getAttribute('contenteditable') === 'false') {
-      nextBlock = document.createElement('p');
-      nextBlock.innerHTML = '<br>';
+      nextBlock = this.createEmptyParagraph();
       figure.after(nextBlock);
     }
 
