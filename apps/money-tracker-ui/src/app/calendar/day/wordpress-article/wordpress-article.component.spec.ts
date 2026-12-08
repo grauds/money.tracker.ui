@@ -280,6 +280,23 @@ describe('WordpressArticleComponent', () => {
   });
 
   describe('startEdit', () => {
+    it('sends block markup when updating an article', () => {
+      component.editingArticleId.set(42);
+      component.editingTitle.set('Title');
+      jest.spyOn(component as any, 'getActiveEditor').mockReturnValue({
+        getCleanHtml: () => '<p>Text</p><figure data-media-id="7"><img src="image.jpg"></figure>',
+      });
+
+      component.saveArticle();
+
+      expect(mockWordpressService.updateArticle).toHaveBeenCalledWith(42, expect.objectContaining({
+        content: expect.stringContaining('<!-- wp:image {"id":7,"align":"center"} -->'),
+      }));
+      expect(mockWordpressService.updateArticle).toHaveBeenCalledWith(42, expect.objectContaining({
+        content: expect.stringContaining('<!-- wp:paragraph -->'),
+      }));
+    });
+
     it('sends an empty excerpt when clearing an existing one', () => {
       component.editingArticleId.set(42);
       component.editingTitle.set('Title');

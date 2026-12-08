@@ -31,6 +31,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 // Sub-components
 import { ToolbarFormatEvent, WpToolbarComponent } from './wp-toolbar/wp-toolbar.component';
 import { WpWysiwygEditorComponent } from './wp-wysiwyg-editor/wp-wysiwyg-editor.component';
+import { toWordPressBlocks } from './wp-wysiwyg-editor/wordpress-blocks';
 import { WpArticleCardComponent } from './wp-article-card/wp-article-card.component';
 import { WpArticleHeaderComponent } from './wp-article-header/wp-article-header.component';
 
@@ -447,7 +448,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
   /** Validates and publishes the current entry, then refreshes the day on success. */
   saveArticle(): void {
     const rawTitle = this.editingTitle().trim();
-    const htmlContent = this.getActiveEditor()?.getCleanHtml() || '';
+    const htmlContent = toWordPressBlocks(this.getActiveEditor()?.getCleanHtml() || '');
     const excerpt = this.editingExcerpt().trim();
 
     if (!rawTitle) {
