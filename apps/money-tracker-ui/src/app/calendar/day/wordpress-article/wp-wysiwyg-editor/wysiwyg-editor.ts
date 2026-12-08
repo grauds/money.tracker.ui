@@ -340,6 +340,12 @@ export class WysiwygEditor {
       }
     });
 
+    clone.querySelectorAll('p').forEach((paragraph) => {
+      if (!paragraph.textContent?.trim() && !paragraph.querySelector(':not(br)')) {
+        paragraph.remove();
+      }
+    });
+
     return clone.innerHTML.trim();
   }
 

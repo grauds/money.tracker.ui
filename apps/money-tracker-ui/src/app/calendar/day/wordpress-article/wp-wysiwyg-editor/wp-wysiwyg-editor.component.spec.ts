@@ -23,6 +23,13 @@ describe('WpWysiwygEditorComponent', () => {
     expect(component.editor).toBeTruthy();
   });
 
+  it('omits empty editing paragraphs from saved HTML without removing media', () => {
+    const root = fixture.nativeElement.querySelector('.wp-body') as HTMLElement;
+    component.editor.attach(root, '<p> </p><p><br></p><p>&nbsp;</p><p>Text</p><p><img src="image.jpg"></p><figure><img src="photo.jpg"></figure>');
+
+    expect(component.editor.getCleanHtml()).toBe('<p>Text</p><p><img src="image.jpg"></p><figure><img src="photo.jpg" draggable="false"></figure>');
+  });
+
   describe('caption keyboard handling', () => {
     let root: HTMLElement;
 

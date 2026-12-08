@@ -280,6 +280,16 @@ describe('WordpressArticleComponent', () => {
   });
 
   describe('startEdit', () => {
+    it('sends an empty excerpt when clearing an existing one', () => {
+      component.editingArticleId.set(42);
+      component.editingTitle.set('Title');
+      component.editingExcerpt.set('  ');
+
+      component.saveArticle();
+
+      expect(mockWordpressService.updateArticle).toHaveBeenCalledWith(42, expect.objectContaining({ excerpt: '' }));
+    });
+
     it('should load article data into editing state', () => {
       const article = {
         id: 42,
@@ -300,7 +310,7 @@ describe('WordpressArticleComponent', () => {
       expect(component.isCreatingNew()).toBe(false);
       expect(component.editingArticleId()).toBe(42);
       expect(component.editingTitle()).toBe('Test Article');
-      expect(component.editingExcerpt()).toBe('<p>Excerpt</p>');
+      expect(component.editingExcerpt()).toBe('Excerpt');
       expect(component.selectedTagIds()).toEqual([1, 2]);
       expect(component.selectedCategoryIds()).toEqual([3]);
       expect(component.featuredMediaId()).toBe(100);
@@ -322,6 +332,17 @@ describe('WordpressArticleComponent', () => {
 
       expect(component.editingTitle()).toBe('No Media');
       expect(component.featuredMediaId()).toBeUndefined();
+    });
+
+    it('loads rendered excerpts as plain text without blank paragraphs', () => {
+      component.startEdit({
+        id: 42,
+        title: { rendered: 'Title' },
+        content: { rendered: '' },
+        excerpt: { rendered: '<p>First &amp; second</p><p> </p><p>Next<br>line</p>' },
+      } as WordPressArticle);
+
+      expect(component.editingExcerpt()).toBe('First & second\nNext\nline');
     });
 
     it('should clear previous error message', () => {

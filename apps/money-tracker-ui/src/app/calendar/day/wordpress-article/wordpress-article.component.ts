@@ -194,7 +194,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
 
     const decodedTitle = this.decodeHtml(article.title.rendered);
     this.editingTitle.set(decodedTitle);
-    this.editingExcerpt.set(this.decodeHtml(article.excerpt?.rendered || ''));
+    this.editingExcerpt.set(this.excerptToText(article.excerpt?.rendered || ''));
 
     const firstMedia = article._embedded?.['wp:featuredmedia']?.[0];
     this.featuredMediaId.set(article.featured_media || firstMedia?.id);
@@ -461,7 +461,7 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     const payload: WordPressArticlePayload = {
       title: rawTitle,
       content: htmlContent,
-      excerpt: excerpt || undefined,
+      excerpt,
       status: 'publish',
       tags: this.selectedTagIds(),
       categories: this.selectedCategoryIds(),
@@ -542,6 +542,18 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     const txt = document.createElement('textarea');
     txt.innerHTML = html;
     return txt.value;
+  }
+
+  private excerptToText(html: string): string {
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    container.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+    container.querySelectorAll('p').forEach((paragraph) => paragraph.after('\n'));
+    return (container.textContent || '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join('\n');
   }
 
   // ---- Title editing (DOM-managed, no Angular re-render inside contenteditable) ----
