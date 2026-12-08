@@ -33,7 +33,7 @@ function serializeNode(node: Node): string {
 
   const tag = node.tagName.toLowerCase();
   if (tag === 'figure' && node.querySelectorAll('img').length === 1
-    && node.querySelector('figcaption') && !node.querySelector('figure')
+    && !node.querySelector('figure')
   ) {
     return serializeImage(node);
   }
