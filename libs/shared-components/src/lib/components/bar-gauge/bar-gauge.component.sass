@@ -1,0 +1,19 @@
+:host
+  display: flex
+  align-items: stretch
+  min-width: 12px
+
+.bar-gauge
+  display: flex
+  flex-direction: column
+  width: 100%
+  flex: 1
+  border-radius: 2px
+  overflow: hidden
+
+.bar-segment
+  width: 100%
+  transition: opacity 0.15s ease
+
+  &:hover
+    opacity: 0.85

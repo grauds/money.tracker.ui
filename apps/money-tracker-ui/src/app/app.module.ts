@@ -65,6 +65,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import {
+  BarGaugeComponent,
   CurrencySpacePipe,
   EnvironmentService,
   SharedComponentsModule
@@ -103,6 +104,7 @@ import {
   CategoryRankingCardComponent,
   CashFlowPoolComponent,
 } from './dashboard';
+
 
 @NgModule({
   declarations: [
@@ -177,7 +179,9 @@ import {
     TimelineComponent,
     CashFlowPoolComponent,
     CategoryRankingCardComponent,
-    NgxEchartsDirective
+
+    NgxEchartsDirective,
+    BarGaugeComponent
   ],
   providers: [CurrencyPipe],
 })

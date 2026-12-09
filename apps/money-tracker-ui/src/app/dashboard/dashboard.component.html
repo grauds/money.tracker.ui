@@ -15,8 +15,30 @@
       [subtitle]="'Over the last 7 days'"
       [currencyCode]="currency?.code ?? ''"
       [negative]="(total - totalWeekAgo) < 0"
+      [positive]="(total - totalWeekAgo) > 0"
       [loading]="totalsHistoryLoading && totalsLoading"
     ></app-dashboard-stats-card>
+
+    <app-dashboard-stats-card
+      [title]="'REMAINING BORROWED'"
+      [value]="borrowingRemaining()"
+      [positive]="borrowingRemaining() == 0"
+      [subtitle]="getBorrowingSubtitle()"
+      [currencyCode]="currency?.code ?? ''"
+      [color]="'#284cff'"
+      [loading]="borrowingSummaryLoading"
+    >
+      <div side="right" class="borrowing-gauges">
+        @if (!borrowingSummaryLoading) {
+          <lib-bar-gauge
+            [items]="leftGaugeItems()"
+          ></lib-bar-gauge>
+          <lib-bar-gauge
+            [items]="rightGaugeItems()"
+          ></lib-bar-gauge>
+        }
+      </div>
+    </app-dashboard-stats-card>
 
     <app-dashboard-stats-card
       title="LAST UPDATED"

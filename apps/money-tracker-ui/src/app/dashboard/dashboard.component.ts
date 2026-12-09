@@ -2,7 +2,7 @@ import {
   Component,
   OnDestroy,
   OnInit,
-  ChangeDetectionStrategy, signal, computed
+  ChangeDetectionStrategy, signal, computed, inject, LOCALE_ID
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import {
@@ -16,20 +16,24 @@ import {
   tap,
 } from 'rxjs';
 import { formatDate } from '@angular/common';
+import { GaugeItem } from '@clematis-shared/shared-components';
 
 import {
   DashboardStats,
   MoneyType,
   InfoAbout,
   IncomeByCurrency,
-  ExpenseByCurrency, CategoryAmountItem
+  ExpenseByCurrency,
+  CategoryAmountItem,
+  BorrowingSummary,
 } from '@clematis-shared/model';
 import {
   AccountsService,
   ExpenseService,
   IncomeService,
   MoneyTypeService,
-  StatsService
+  StatsService,
+  BorrowingService,
 } from '@clematis-shared/shared-components';
 
 @Component({
@@ -40,6 +44,7 @@ import {
   standalone: false,
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  private readonly locale = inject(LOCALE_ID);
   currency: MoneyType = this.moneyTypeService.getSelectedMoneyType();
 
   infoLoading = false;
@@ -62,6 +67,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   expenseByCurrencyLoading = false;
   expenseByCurrency: ExpenseByCurrency[] = [];
+
+  borrowingSummaryLoading = false;
+  borrowingSummary: BorrowingSummary | undefined;
 
   incomeByCategory = signal<CategoryAmountItem[]>([]);
   incomeByOrganization = signal<CategoryAmountItem[]>([]);
@@ -89,6 +97,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private readonly incomeService: IncomeService,
     private readonly expensesService: ExpenseService,
     private readonly accountsService: AccountsService,
+    private readonly borrowingService: BorrowingService,
   ) {
     this.loadInfoAbout();
 
@@ -111,6 +120,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             this.loadExpenseByOrganization$(),
             this.getAccountsTotal$(),
             this.getAccountsTotalWeekAgo$(),
+            this.loadBorrowingSummary$(),
           ),
         ),
       )
@@ -317,6 +327,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
       );
   }
 
+  private loadBorrowingSummary$() {
+    if (!this.currency) {
+      this.borrowingSummary = undefined;
+      return of(undefined);
+    }
+    this.borrowingSummaryLoading = true;
+    return this.borrowingService.getSummary(this.currency.code).pipe(
+      tap((results) => {
+        this.borrowingSummary = results?.[0];
+      }),
+      catchError(() => {
+        this.borrowingSummary = undefined;
+        this.errorMessage = 'Failed to load borrowing summary';
+        return of(undefined);
+      }),
+      finalize(() => (this.borrowingSummaryLoading = false)),
+    );
+  }
+
   activeIncomeItems = computed(() =>
     this.incomeGroupBy() === 'category'
       ? this.incomeByCategory()
@@ -352,8 +381,87 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return 'No date';
   }
 
-  formatCurrency(value: number): number {
-    return Math.round(value * 100) / 100;
+  formatCurrency(value: number): string {
+    const code = this.currency?.code || 'RUB';
+
+    return new Intl.NumberFormat(this.locale, {
+      style: 'currency',
+      currency: code,
+      currencyDisplay: 'narrowSymbol',
+    }).format(value);
+  }
+
+  borrowingRemaining(): number | undefined {
+    if (!this.borrowingSummary) {
+      return undefined;
+    }
+    return Math.round(this.borrowingSummary.remainingBalance * 100) / 100;
+  }
+
+  getBorrowingTooltip(): string {
+    if (!this.borrowingSummary || this.borrowingSummaryLoading) {
+      return '';
+    }
+    const s = this.borrowingSummary;
+    return [
+      `Total borrowed: ${this.formatCurrency(s.totalBorrowed)}`,
+      `Total increased: ${this.formatCurrency(s.totalIncreased)}`,
+      `Total written off: ${this.formatCurrency(s.totalWrittenOff)}`,
+      `Total paid principal: ${this.formatCurrency(s.totalPaidPrincipal)}`,
+      `Total paid interest: ${this.formatCurrency(s.totalPaidInterest)}`,
+      `Remaining balance: ${this.formatCurrency(s.remainingBalance)}`,
+    ].join('\n');
+  }
+
+  leftGaugeItems(): GaugeItem[] {
+    if (!this.borrowingSummary) {
+      return [];
+    }
+    const s = this.borrowingSummary;
+    return [
+      {
+        value: s.totalBorrowed,
+        label: `Borrowed: ${this.formatCurrency(s.totalBorrowed)}`,
+        color: '#1a7a2e',
+      },
+      {
+        value: s.totalIncreased,
+        label: `Increased: ${this.formatCurrency(s.totalIncreased)}`,
+        color: '#4a9eff',
+      },
+    ];
+  }
+
+  rightGaugeItems(): GaugeItem[] {
+    if (!this.borrowingSummary) {
+      return [];
+    }
+    const s = this.borrowingSummary;
+    return [
+      {
+        value: s.totalWrittenOff,
+        label: `Written-off: ${this.formatCurrency(s.totalWrittenOff)}`,
+        color: '#a01a1a',
+      },
+      {
+        value: s.totalPaidPrincipal,
+        label: `Paid principal: ${this.formatCurrency(s.totalPaidPrincipal)}`,
+        color: '#c47a00',
+      },
+    ];
+  }
+
+  getBorrowingSubtitle(): string {
+    if (!this.borrowingSummary) {
+      return 'No data';
+    }
+    const s = this.borrowingSummary;
+    const totalObligation = s.totalBorrowed + s.totalIncreased;
+    const interestPercent =
+      totalObligation > 0
+        ? ((s.totalPaidInterest / totalObligation) * 100).toFixed(1)
+        : '0';
+    return `Interest paid: ${this.formatCurrency(s.totalPaidInterest)} (${interestPercent}%)`;
   }
 
   ngOnDestroy(): void {

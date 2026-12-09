@@ -20,18 +20,22 @@
     </div>
   } @else {
     <div class="stats-card-body">
-      @if (value !== undefined && value !== null) {
-        <div class="stats-card-value" [title]="value | currency: currencyCode">
-          @if (showSign && value > 0) {+}
-          {{ value | currency: currencyCode }}
-        </div>
-      } @else if (info) {
-        <div class="stats-card-value" [title]="info">{{ info }}</div>
-      } @else {
-        <div class="stats-card-value is-empty">—</div>
-      }
+      <div class="stats-card-body-main">
+        @if (value !== undefined && value !== null) {
+          <div class="stats-card-value">
+            @if (showSign && value > 0) {+}
+            {{ value | currency: currencyCode }}
+          </div>
+        } @else if (info) {
+          <div class="stats-card-value">{{ info }}</div>
+        } @else {
+          <div class="stats-card-value is-empty">—</div>
+        }
 
-      <div class="stats-card-subtitle">{{ subtitle || '\u00A0' }}</div>
+        <div class="stats-card-subtitle">{{ subtitle || '\u00A0' }}</div>
+      </div>
+
+      <ng-content select="[side=right]" />
     </div>
   }
 </div>

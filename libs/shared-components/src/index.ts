@@ -30,9 +30,11 @@ export { EntityIncomeComponent } from './lib/components/entity/entity-income/ent
 export { EntityExpensesComponent } from './lib/components/entity/entity-expenses/entity-expenses.component';
 
 export { DayLinkComponent } from './lib/components/day-link/day-link.component';
+export { BarGaugeComponent, type GaugeItem } from './lib/components/bar-gauge/bar-gauge.component';
 
 export { AccountGroupService } from './lib/service/account-group.service';
 export { AccountsService } from './lib/service/accounts.service';
+export { BorrowingService } from './lib/service/borrowing.service';
 export { SearchService } from './lib/service/search.service';
 export { OrganizationsService } from './lib/service/organizations.service';
 export { CommoditiesService } from './lib/service/commodities.service';

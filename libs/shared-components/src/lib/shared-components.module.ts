@@ -36,6 +36,7 @@ import { ExpenseService } from './service/expense.service';
 import { IncomeItemsService } from './service/income-items.service';
 import { IncomeService } from './service/income.service';
 import { StatsService } from './service/stats.service';
+import { BorrowingService } from './service/borrowing.service';
 import { EntityService } from './service/entity.service';
 
 import { ImmichService } from './service/immich.service';
@@ -158,6 +159,7 @@ import { MultirowTableComponent } from './components/multirow-table/multirow-tab
     MoneyExchangeService,
     MoneyTypeService,
     StatsService,
+    BorrowingService,
     EntityService,
     ImmichService,
     WordpressService,

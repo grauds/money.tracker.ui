@@ -103,7 +103,7 @@ export class EnvironmentService {
   /**
    * Get a boolean config value (defaults to true if not set)
    */
-  getBooleanConfig(key: 'useImmich' | 'useWordpress', defaultValue: boolean = true): boolean {
+  getBooleanConfig(key: 'useImmich' | 'useWordpress', defaultValue = true): boolean {
     const stored = this.storageOverrides[key];
     if (stored !== undefined && stored !== '') {
       return stored === 'true';

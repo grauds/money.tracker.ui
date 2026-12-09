@@ -23,18 +23,25 @@
 // =====================================================================
 .stats-strip
   display: grid
-  grid-template-columns: repeat(3, minmax(0, 1fr))
+  grid-template-columns: repeat(4, minmax(0, 1fr))
   gap: 1px
   background: #ddd
   border: 1px solid #ddd
   width: 100%
   box-sizing: border-box
 
-  @media (max-width: 1024px)
+  @media (max-width: 1280px)
     grid-template-columns: repeat(2, minmax(0, 1fr))
 
   @media (max-width: 560px)
     grid-template-columns: minmax(0, 1fr)
+
+.borrowing-gauges
+  display: flex
+  align-items: stretch
+  align-self: stretch
+  flex-shrink: 0
+  gap: 4px
 
 // =====================================================================
 // ANALYTICS GRID
@@ -173,3 +180,5 @@
 
   span:not(:last-child)
     margin-right: 24px
+
+

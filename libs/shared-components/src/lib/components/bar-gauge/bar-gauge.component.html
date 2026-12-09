@@ -1,0 +1,15 @@
+@if (items.length > 0 && getTotal() > 0) {
+  <div class="bar-gauge">
+    @for (item of items; track item.label) {
+      <div
+        class="bar-segment"
+        [style.height.%]="(item.value / getTotal()) * 100"
+        [style.background]="item.color"
+        [matTooltip]="item.label"
+        matTooltipPosition="above"
+      ></div>
+    }
+  </div>
+} @else {
+  <div class="bar-gauge empty"></div>
+}
