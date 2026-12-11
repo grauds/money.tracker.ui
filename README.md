@@ -10,7 +10,7 @@ credits in different currencies - the application will get the archive exchange 
 and will recalculate the numbers on the fly. The dashboard helps visualize the 
 current state of the data and financial health.
 
-![image](./images/application.png)
+<img src="./images/application.png" alt="drawing" width="800px" />
 
 ## Additional features
 
@@ -30,14 +30,14 @@ surpass the available money.
 Borrowing money usually leads to negative balance numbers. Each month is a bar,
 each bar is a collection of accounts.
 
-<img src="./images/balance.png" alt="drawing" width="70%" />
+<img src="./images/balance.png" alt="drawing" width="800px"  />
 
 ### <img src="./images/trending-up.png" alt="drawing" width="25px"/> Income
 
 Income report shows the amount of money received over time breaking it down by month
 and by income commodities. It also presents the table with the same data underneath.
 
-<img src="./images/income.png" alt="drawing" width="70%" />
+<img src="./images/income.png" alt="drawing" width="800px"  />
 
 
 ### <img src="./images/trending-down.png" alt="drawing" width="25px"/> Expenses
@@ -47,33 +47,33 @@ time breaking it down by person and by commodity.
 It also presents the table with the same data underneath which
 can help select the separate pieces.
 
-<img src="./images/expenses.png" alt="drawing" width="70%" />
+<img src="./images/expenses.png" alt="drawing" width="800px"  />
 
 ### <img src="./images/shopping-cart.png" alt="drawing" width="25px"/> Journal Of Expenses
 
 It is a simple log of all the expense operations for the database, sorted by time in descending order. The filter also allows specifying a date range.
 
-<img src="./images/users-commodities.png" alt="drawing" width="70%" />
+<img src="./images/users-commodities.png" alt="drawing" width="800px"  />
 
 
 ### <img src="./images/history.png" alt="drawing" width="25px"/> History For A Commodity
 
 The list of expenses with a slightly different representation - all the commodities here are unique and sorted by the last time they were bought. For unique articles like bycicles or houses it may be a single appearance tens of years back. For periodic items like food or clothing it is usually the places at the top of the list.
 
-<img src="./images/last-commodities.png" alt="drawing" width="70%" />
+<img src="./images/last-commodities.png" alt="drawing" width="800px"  />
 
 
 ### <img src="./images/currency-exchange.png" alt="drawing" width="25px"/> Currency Exchange
 
 Currency exchange may come in handy to redistribute the money accross different currencies to avoid exchange rate risks. However, it is often not known exactly how successful the operations were. This chart offers simple analysis for this, yielding the sheer profit or loss calculated as the total amount of money spent to buy a currency to the price of that currency now. The screen below shows that is the same amount of dollars was sold now, it would've bought 1,699.11 roubles more, i.e. dollars are more expensive now.
 
-<img src="./images/currency-exchange-report.png" alt="drawing" width="70%" />
+<img src="./images/currency-exchange-report.png" alt="drawing" width="800px"  />
 
 ### <img src="./images/trolley.png" alt="drawing" width="25px"/> Reselling
 
 This chart is useful for those who buy and sell often using the same commodity identifiers. System compares the amount of money for a commodity spent on it with the amount of money received in a operation like reselling or any other.
 
-<img src="./images/reselling-report.png" alt="drawing" width="70%" />
+<img src="./images/reselling-report.png" alt="drawing" width="800px"  />
 
 ### Built-in catalogs: lists of commodities, organizations and their groups
 
@@ -81,7 +81,7 @@ The lists of all registered resources with clickable links leading to individual
 It is possible to add images to items and use graphical representation of
 the items.
 
-<img src="./images/lists.png" alt="drawing" width="70%" />
+<img src="./images/lists.png" alt="drawing" width="800px"  />
 
 ### Built-in catalogs: the pages of commodities, organizations and their groups
 
@@ -91,25 +91,25 @@ all organizations that this commodity was bought from, total amounts
 of money spent and possibly received, and the list of all expenses with this commodity.
 It is also possible to add/replace/delete the representational image.
 
-<img src="./images/commodity.png" alt="drawing" width="70%" />
+<img src="./images/commodity.png" alt="drawing" width="800px"  />
 
 Commodity group page doesn't offer the presentational images, however,
 it shows the list of all commodities in this group and the total 
 amount of money spent and received.
 
-<img src="./images/commodity-group.png" alt="drawing" width="70%" />
+<img src="./images/commodity-group.png" alt="drawing" width="800px"  />
 
 The more images are added, the better look of the catalog pages. 
 The same is true for the organization group page.
 
-<img src="./images/organization-group.png" alt="drawing" width="70%" />
+<img src="./images/organization-group.png" alt="drawing" width="800px"  />
 
 Organization page is similar to the commodity page, except for it
 shows some additional information like phone number,
 description and etc. Possibly, a link to its website and 
 an address which can be shown on a map in a new tab.
 
-<img src="./images/organization.png" alt="drawing" width="70%" />
+<img src="./images/organization.png" alt="drawing" width="800px"  />
 
 
 
