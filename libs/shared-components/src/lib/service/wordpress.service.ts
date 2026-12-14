@@ -110,28 +110,91 @@ export class WordpressService {
     file: File,
     options?: { postId?: number | null; date?: string },
   ): Observable<WordPressMedia> {
-    const day = (options?.date || new Date().toISOString())
-      .split('T')
-      .find(() => true);
+    const isWideGamut =
+      file.type === 'image/jpeg' ||
+      file.type === 'image/webp' ||
+      file.type === 'image/png';
 
-    const targetFileName = this.buildDatedFileName(file.name, day);
+    const originalFileName = file.name;
 
-    const formData = new FormData();
-    formData.append('file', file, targetFileName);
+    const source = isWideGamut
+      ? this.normalizeToSrgb(file)
+      : Promise.resolve(file);
 
-    if (options?.postId) {
-      formData.append('post', String(options.postId));
-    }
+    return new Observable<WordPressMedia>((observer) => {
+      source
+        .then((normalizedFile) => {
+          const day = (options?.date || new Date().toISOString())
+            .split('T')
+            .find(() => true);
 
-    if (day) {
-      formData.append('date', `${day}T12:00:00`);
-    }
+          const targetFileName = this.buildDatedFileName(
+            originalFileName,
+            day,
+          );
 
-    return this.http.post<WordPressMedia>(
-      this.getUrl('/wp/v2/media'),
-      formData,
-      { headers: this.getAuthHeaders() },
-    );
+          const formData = new FormData();
+          formData.append('file', normalizedFile, targetFileName);
+
+          if (options?.postId) {
+            formData.append('post', String(options.postId));
+          }
+
+          if (day) {
+            formData.append('date', `${day}T12:00:00`);
+          }
+
+          this.http
+            .post<WordPressMedia>(
+              this.getUrl('/wp/v2/media'),
+              formData,
+              { headers: this.getAuthHeaders() },
+            )
+            .subscribe({
+              next: (media) => observer.next(media),
+              error: (err) => observer.error(err),
+            });
+        })
+        .catch((err) => observer.error(err));
+    });
+  }
+
+  /**
+   * Converts wide-gamut images (Display P3) to standard sRGB.
+   * Fixes the "dull colors after scaling" issue on WordPress thumbnails.
+   * iPhone/Mac photos are often in Display P3 — WordPress doesn't handle
+   * the ICC profile correctly during thumbnail generation.
+   */
+  private normalizeToSrgb(file: File): Promise<Blob> {
+    return createImageBitmap(file).then((bitmap) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Failed to get 2D canvas context');
+      }
+
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+
+      return new Promise<Blob>((resolve, reject) => {
+        const outputType =
+          file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              resolve(blob);
+            } else {
+              reject(new Error('Canvas toBlob conversion failed'));
+            }
+          },
+          outputType,
+          0.92,
+        );
+      });
+    });
   }
 
   private buildDatedFileName(originalName: string, day?: string): string {
