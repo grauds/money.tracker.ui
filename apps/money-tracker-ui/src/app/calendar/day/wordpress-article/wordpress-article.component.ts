@@ -533,10 +533,10 @@ export class WordpressArticleComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  /** Uses noon on the supplied day, or on today's UTC date when none is supplied. */
+  /** Uses the current exact time so the post is published immediately. */
   private buildWordpressDateString(dateStr?: string): string {
-    const target = (dateStr || new Date().toISOString()).split('T')[0];
-    return `${target}T12:00:00`;
+    const date = dateStr ? new Date(dateStr) : new Date();
+    return date.toISOString();
   }
 
   private decodeHtml(html: string): string {
