@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <style>
+      @keyframes spinSlowCW {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes spinSlowCCW {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
+      }
+      .ring-cw-slow {
+        animation: spinSlowCW 140s linear infinite;
+      }
+      .ring-ccw-med {
+        animation: spinSlowCCW 95s linear infinite;
+      }
+      .ring-cw-fast {
+        animation: spinSlowCW 65s linear infinite;
+      }
+      .aperture-spin {
+        animation: spinSlowCCW 120s linear infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ring-cw-slow, .ring-ccw-med, .ring-cw-fast, .aperture-spin {
+          animation: none;
+        }
+      }
+    </style>
+
+    <radialGradient id="bgGlow" cx="28%" cy="52%" r="75%">
+      <stop offset="0%" stop-color="#f3eee6" />
+      <stop offset="55%" stop-color="#faf8f5" />
+      <stop offset="100%" stop-color="#f5f1ea" />
+    </radialGradient>
+    <pattern id="hexGrid" width="60" height="52" patternUnits="userSpaceOnUse">
+      <path d="M30 0 L60 15 L60 37 L30 52 L0 37 L0 15 Z" fill="none" stroke="#e4ddd2" stroke-width="0.8" />
+    </pattern>
+    <radialGradient id="hexFade" cx="15%" cy="75%" r="45%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <mask id="hexMask">
+      <rect width="1440" height="900" fill="url(#hexFade)" />
+    </mask>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#bgGlow)" />
+  <g mask="url(#hexMask)">
+    <rect width="1440" height="900" fill="url(#hexGrid)" />
+  </g>
+
+  <!-- ВЕРХНИЙ БЛОК: Семантическая сеть (легкая слева -> плотная к центру и правому краю) -->
+  <g fill="none">
+    <path stroke="#dfd8cc" stroke-width="0.75" opacity="0.85" d="
+      M25,55 L115,40 L195,85 L295,50 L385,95 L465,70
+      M385,95 L435,145
+      M465,70 L545,45 L525,105 Z
+      M525,105 L605,85 L575,150 Z
+      M545,45 L635,30 L605,85 Z
+      M605,85 L685,65 L665,130 Z
+      M575,150 L665,130 L635,195 Z
+      M665,130 L745,110 L715,175 Z
+      M685,65 L775,40 L745,110 Z
+      M775,40 L855,60 L825,120 Z
+      M745,110 L825,120 L795,180 Z
+      M795,180 L875,165 L845,220 Z
+      M855,60 L935,35 L905,105 Z
+      M825,120 L905,105 L875,165 Z
+      M935,35 L1015,55 L985,115 Z
+      M905,105 L985,115 L955,180 Z
+      M985,115 L1065,85 L1035,155 Z
+      M955,180 L1035,155 L1005,215 Z
+      M1065,85 L1145,45 L1115,115 Z
+      M1035,155 L1115,115 L1090,185 Z
+      M1145,45 L1225,65 L1195,125 Z
+      M1115,115 L1195,125 L1165,190 Z
+      M1225,65 L1305,35 L1275,105 Z
+      M1195,125 L1275,105 L1245,175 Z
+      M1305,35 L1385,55 L1355,120 Z
+      M1275,105 L1355,120 L1325,185 Z
+      M1385,55 L1445,35 L1425,100 Z
+      M1355,120 L1445,145" />
+
+    <polyline stroke="#c9bfae" stroke-width="1" opacity="0.85" points="-5,65 115,40 195,85 295,50 385,95 465,70 525,105 605,85 665,130 745,110 825,120 905,105 985,115 1115,115 1195,125 1275,105 1355,120 1445,100" />
+    <polyline stroke="#c9bfae" stroke-width="0.9" opacity="0.85" points="575,150 665,130 795,180 955,180 1090,185 1245,175 1325,185" />
+    <path stroke="#ccc2b2" stroke-width="0.85" stroke-dasharray="4 4" opacity="0.75" d="M115,40 L155,115 M295,50 L345,125 M195,85 L465,70 M465,70 L775,40 M665,130 L935,35 M825,120 L1145,45 M1035,155 L1305,35" />
+
+    <g fill="#c8bfb0">
+      <circle cx="25" cy="55" r="1.8" /><circle cx="155" cy="115" r="1.8" /><circle cx="345" cy="125" r="1.8" /><circle cx="435" cy="145" r="1.8" />
+      <circle cx="545" cy="45" r="2" /><circle cx="635" cy="30" r="2" /><circle cx="685" cy="65" r="2.2" /><circle cx="635" cy="195" r="1.8" />
+      <circle cx="715" cy="175" r="1.8" /><circle cx="775" cy="40" r="2.2" /><circle cx="855" cy="60" r="2" /><circle cx="845" cy="220" r="1.8" />
+      <circle cx="935" cy="35" r="2.2" /><circle cx="875" cy="165" r="2" /><circle cx="1015" cy="55" r="2" /><circle cx="1065" cy="85" r="2.2" />
+      <circle cx="1005" cy="215" r="1.8" /><circle cx="1145" cy="45" r="2.2" /><circle cx="1090" cy="185" r="2" /><circle cx="1225" cy="65" r="2" />
+      <circle cx="1165" cy="190" r="1.8" /><circle cx="1305" cy="35" r="2.2" /><circle cx="1245" cy="175" r="2" /><circle cx="1385" cy="55" r="2" />
+      <circle cx="1325" cy="185" r="1.8" /><circle cx="1425" cy="100" r="2.2" />
+    </g>
+
+    <g fill="#faf8f5" stroke="#b5ab9b" stroke-width="1.2">
+      <circle cx="115" cy="40" r="2.5" /><circle cx="195" cy="85" r="2.8" /><circle cx="295" cy="50" r="2.5" />
+      <circle cx="385" cy="95" r="2.8" /><circle cx="525" cy="105" r="3" /><circle cx="575" cy="150" r="3" />
+      <circle cx="745" cy="110" r="3" /><circle cx="795" cy="180" r="2.8" /><circle cx="905" cy="105" r="3.2" />
+      <circle cx="955" cy="180" r="2.8" /><circle cx="1035" cy="155" r="3" /><circle cx="1115" cy="115" r="3.2" />
+      <circle cx="1355" cy="120" r="3" />
+    </g>
+
+    <g>
+      <circle cx="465" cy="70" r="5.5" stroke="#cfc6b8" stroke-width="0.85" /><circle cx="465" cy="70" r="2.8" fill="#b5ab9b" />
+      <circle cx="665" cy="130" r="7.5" stroke="#c7b293" stroke-width="1" /><circle cx="665" cy="130" r="3.6" fill="#faf8f5" stroke="#a89e8e" stroke-width="1.5" />
+      <circle cx="825" cy="120" r="6.5" stroke="#cfc6b8" stroke-width="0.9" /><circle cx="825" cy="120" r="3.2" fill="#b5ab9b" />
+      <circle cx="985" cy="115" r="7" stroke="#cfc6b8" stroke-width="0.9" /><circle cx="985" cy="115" r="3.5" fill="#faf8f5" stroke="#a89e8e" stroke-width="1.5" />
+      <circle cx="1195" cy="125" r="6.5" stroke="#cfc6b8" stroke-width="0.9" /><circle cx="1195" cy="125" r="3.2" fill="#b5ab9b" />
+      <circle cx="1275" cy="105" r="7" stroke="#cfc6b8" stroke-width="0.9" /><circle cx="1275" cy="105" r="3.5" fill="#faf8f5" stroke="#a89e8e" stroke-width="1.5" />
+    </g>
+  </g>
+
+  <!-- Второстепенные HUD-кольца (с вращением вокруг локального центра 0,0) -->
+  <g transform="translate(115, 220)" stroke="#dcd4c8" fill="none" opacity="0.8">
+    <circle class="ring-cw-slow" r="110" stroke-width="1" stroke-dasharray="6 4" />
+    <circle class="ring-ccw-med" r="92" stroke-width="2.2" stroke-dasharray="45 15 10 15" opacity="0.7" />
+    <circle r="76" stroke-width="0.8" />
+  </g>
+  <g transform="translate(760, 745)" stroke="#dcd4c8" fill="none">
+    <circle class="ring-ccw-med" r="95" stroke-width="1" stroke-dasharray="3 5" />
+    <circle class="ring-cw-fast" r="78" stroke-width="2" stroke-dasharray="60 25" opacity="0.6" />
+  </g>
+
+  <!-- ГЛАВНАЯ КОМПОЗИЦИЯ: Часы + Диафрагма объектива -->
+  <g transform="translate(440, 520)">
+    <!-- Вращающиеся внешние кольца HUD -->
+    <circle class="ring-cw-slow" r="295" fill="none" stroke="#e3dcd0" stroke-width="1" stroke-dasharray="2 8" />
+    <circle class="ring-ccw-med" r="275" fill="none" stroke="#d5cdc0" stroke-width="6" stroke-dasharray="2 5" opacity="0.75" />
+    <g class="ring-cw-fast">
+      <circle r="252" fill="none" stroke="#cdc4b6" stroke-width="1.2" stroke-dasharray="140 30 15 30" />
+      <path d="M -185 190 A 265 265 0 0 1 -245 105" fill="none" stroke="#c7b293" stroke-width="3" stroke-linecap="round" opacity="0.65" />
+    </g>
+    <circle class="ring-ccw-med" r="230" fill="none" stroke="#d8d0c3" stroke-width="10" stroke-dasharray="3 7" opacity="0.6" />
+    <circle r="212" fill="none" stroke="#c8bfb0" stroke-width="1.2" />
+
+    <!-- Медленно вращающиеся лепестки диафрагмы объектива -->
+    <g class="aperture-spin" stroke="#dfd8cc" stroke-width="1" fill="none" opacity="0.85">
+      <path d="M-65,-185 L145,-45 M85,-175 L175,65 M185,-65 L45,145 M175,85 L-65,175 M65,185 L-145,45 M-85,175 L-175,-65 M-185,65 L-45,-145 M-175,-85 L65,-175" />
+      <circle r="92" stroke="#d6cec0" stroke-width="1" stroke-dasharray="4 4" />
+    </g>
+
+    <circle r="196" fill="none" stroke="#cfc6b8" stroke-width="1.5" />
+    <circle r="145" fill="none" stroke="#e2dbd0" stroke-width="0.8" />
+
+    <!-- Неподвижные цифры циферблата -->
+    <g font-family="Georgia, 'Times New Roman', serif" font-size="26" fill="#b8afa0" text-anchor="middle" dominant-baseline="central">
+      <text x="0" y="-168">12</text>
+      <text x="84" y="-145">1</text>
+      <text x="145" y="-84">2</text>
+      <text x="168" y="0">3</text>
+      <text x="145" y="84">4</text>
+      <text x="84" y="145">5</text>
+      <text x="0" y="168">6</text>
+      <text x="-84" y="145">7</text>
+      <text x="-145" y="84">8</text>
+      <text x="-168" y="0">9</text>
+      <text x="-145" y="-84">10</text>
+      <text x="-84" y="-145">11</text>
+    </g>
+
+    <!-- Стрелки часов -->
+    <g stroke="#c2b8a8" stroke-linecap="round">
+      <line x1="0" y1="0" x2="-78" y2="-45" stroke-width="2.5" />
+      <line x1="0" y1="0" x2="58" y2="-112" stroke-width="1.8" />
+      <circle r="5" fill="#faf8f5" stroke="#b8afa0" stroke-width="2" />
+    </g>
+  </g>
+</svg>
+

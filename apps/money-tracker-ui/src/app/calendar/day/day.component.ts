@@ -333,13 +333,17 @@ export class DayComponent implements OnInit, OnDestroy {
   }
 
   private loadRandomImage(dayString: string): void {
-    const defaultPlaceholder = 'assets/weather-placeholder.jpg';
-
     // Helper to centralize fallback logic
     const handleFallback = (errorContext: string, details?: any) => {
       console.error(`Weather Image Error [${errorContext}]:`, details || '');
-      this.loadedBackgroundImage = `url('${defaultPlaceholder}')`;
-      this.imageUrl = defaultPlaceholder;
+
+      if (this.currentBlobUrl) {
+        URL.revokeObjectURL(this.currentBlobUrl);
+        this.currentBlobUrl = null;
+      }
+
+      this.loadedBackgroundImage = 'none';
+      this.imageUrl = '';
     };
 
     try {
