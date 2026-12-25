@@ -125,8 +125,7 @@ export class WordpressService {
       source
         .then((normalizedFile) => {
           const day = (options?.date || new Date().toISOString())
-            .split('T')
-            .find(() => true);
+            .split('T')[0];
 
           const targetFileName = this.buildDatedFileName(
             originalFileName,
@@ -141,7 +140,7 @@ export class WordpressService {
           }
 
           if (day) {
-            formData.append('date', new Date().toISOString());
+            formData.append('date', `${day}T12:00:00`);
           }
 
           this.http
