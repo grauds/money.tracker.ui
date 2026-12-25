@@ -140,7 +140,7 @@ export class WordpressService {
           }
 
           if (day) {
-            formData.append('date', `${day}T12:00:00`);
+            formData.append('date', `${day}T01:00:00`);
           }
 
           this.http
